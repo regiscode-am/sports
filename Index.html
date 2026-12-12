@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Սպորտային խմբեր Հայաստանում</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5F9;--ink:#17203A;--mut:#5B6478;--acc:#A4133C;--ap:#FF9F1C;--card:#fff;--line:#DDE2EC}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Armenian',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+header{background:var(--ink);color:#fff;padding:22px 16px 18px}header h1{margin:0 0 4px;font-size:26px;font-weight:800;line-height:1.2}header p{margin:0 0 14px;color:#C5CBDB;font-size:14px}
+input,select,textarea,button{font:inherit}
+#q{width:100%;padding:13px 14px;border:0;border-radius:10px;font-size:16px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;max-width:900px;margin:auto}
+.f select,.f input{padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+.f button{grid-column:1/-1;background:none;border:0;color:var(--acc);font-weight:600;padding:4px}
+#cnt{max-width:900px;margin:0 auto;padding:0 16px 8px;color:var(--mut);font-size:14px}
+#list{max-width:900px;margin:auto;padding:0 16px;display:grid;gap:12px}
+@media(min-width:700px){#list{grid-template-columns:1fr 1fr}.f{grid-template-columns:repeat(4,1fr) auto}.f button{grid-column:auto}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.c:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ap);outline-offset:2px}
+.c img{width:100%;height:150px;object-fit:cover;background:var(--line)}
+.c div{padding:12px 14px}.c h3{margin:0 0 6px;font-size:18px}
+.b{display:inline-block;background:var(--ap);color:var(--ink);font-weight:600;font-size:13px;padding:2px 9px;border-radius:99px;margin-right:6px}
+.m{color:var(--mut);font-size:14px;margin-top:6px}.p{font-weight:800;color:var(--acc);margin-top:8px}
+#md{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#md.on{display:flex}#bx{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px}
+@media(min-width:700px){#md{align-items:center}#bx{border-radius:16px}}
+#bx img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+.a{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.a a,.a button{padding:11px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-weight:600;cursor:pointer}
+.a .pr{background:var(--acc);color:#fff;border-color:var(--acc)}
+pre{white-space:pre-wrap;font:inherit;margin:4px 0}textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.x{float:right;background:none;border:0;font-size:26px;cursor:pointer}
+.e{text-align:center;color:var(--mut);padding:40px 16px;grid-column:1/-1}
+</style></head><body>
+<header><h1>Գտիր սպորտային խումբ քո կամ երեխայի համար</h1><p>Բոլոր ակումբները մեկ տեղում՝ գին, ժամեր, հասցե, կոնտակտ</p>
+<input id="q" type="search" placeholder="Փնտրիր սպորտ կամ ակումբ…" aria-label="Որոնում"></header>
+<div class="f"><select id="fs" aria-label="Սպորտ"><option value="">Բոլոր սպորտները</option></select>
+<select id="fd" aria-label="Թաղամաս"><option value="">Բոլոր թաղամասերը</option></select>
+<input id="fa" type="number" min="1" max="99" placeholder="Տարիք" aria-label="Տարիք">
+<input id="fp" type="number" min="0" step="1000" placeholder="Առավելագույն գին ֏" aria-label="Գին">
+<button id="rs">Մաքրել ֆիլտրերը</button></div>
+<div id="cnt"></div><main id="list"><div class="e">Բեռնվում է…</div></main>
+<div id="md" role="dialog" aria-modal="true"><div id="bx"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCNiCUsb0Akh8g7XC681nctVO-On8F_FV8",authDomain:"sport-61884.firebaseapp.com",projectId:"sport-61884",storageBucket:"sport-61884.firebasestorage.app",messagingSenderId:"783595440749",appId:"1:783595440749:web:5b78acd003ec4328aa0d64"});
+const db=firebase.firestore(),$=i=>document.getElementById(i);let clubs=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ages=c=>c.ageFrom||c.ageTo?`${c.ageFrom||0}–${c.ageTo||'+'} տարեկան`:'Բոլոր տարիքները';
+const price=c=>c.price?Number(c.price).toLocaleString('hy-AM')+' ֏/ամիս':'Գինը՝ զանգահարելով';
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+function fill(id,arr,all){const s=$(id),v=s.value;s.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v}
+db.collection('clubs').where('active','==',true).onSnapshot(sn=>{clubs=sn.docs.map(d=>({id:d.id,...d.data()}));
+fill('fs',[...new Set(clubs.map(c=>c.sport).filter(Boolean))].sort(),'Բոլոր սպորտները');
+fill('fd',[...new Set(clubs.map(c=>c.district).filter(Boolean))].sort(),'Բոլոր թաղամասերը');render()},
+e=>{$('list').innerHTML='<div class="e">Չհաջողվեց բեռնել տվյալները։ Թարմացրու էջը։</div>'});
+function render(){const q=$('q').value.trim().toLowerCase(),s=$('fs').value,d=$('fd').value,a=+$('fa').value,p=+$('fp').value;
+const r=clubs.filter(c=>(!s||c.sport===s)&&(!d||c.district===d)&&(!a||((!c.ageFrom||a>=c.ageFrom)&&(!c.ageTo||a<=c.ageTo)))&&(!p||!c.price||c.price<=p)&&(!q||[c.name,c.sport,c.district,c.address,c.description].join(' ').toLowerCase().includes(q))).sort((x,y)=>(x.name||'').localeCompare(y.name||''));
+$('cnt').textContent=r.length?`Գտնվեց՝ ${r.length}`:'';
+$('list').innerHTML=r.length?r.map(c=>`<article class="c" tabindex="0" data-id="${esc(c.id)}">${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.name)}</h3><span class="b">${esc(c.sport)}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span><div class="m">${esc(c.district||'')}${c.address?', '+esc(c.address):''}</div><div class="p">${esc(price(c))}</div></div></article>`).join(''):'<div class="e">Ոչինչ չգտնվեց։ Փոխիր ֆիլտրերը կամ որոնումը։</div>'}
+['q','fs','fd','fa','fp'].forEach(i=>$(i).addEventListener('input',render));
+$('rs').onclick=()=>{['q','fs','fd','fa','fp'].forEach(i=>$(i).value='');render()};
+function open(id){const c=clubs.find(x=>x.id===id);if(!c)return;const ph=(c.phone||'').replace(/[^\d+]/g,''),ig=safeUrl(c.instagram),up=c.updatedAt&&c.updatedAt.toDate?c.updatedAt.toDate().toLocaleDateString('hy-AM'):'';
+$('bx').innerHTML=`<button class="x" id="cl" aria-label="Փակել">×</button>${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="">`:''}<h2 style="margin:0 0 6px">${esc(c.name)}</h2><span class="b">${esc(c.sport)}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span><div class="p">${esc(price(c))}</div>
+${c.description?`<pre>${esc(c.description)}</pre>`:''}${c.schedule?`<h4 style="margin:12px 0 2px">Ժամանակացույց</h4><pre>${esc(c.schedule)}</pre>`:''}
+<h4 style="margin:12px 0 2px">Հասցե</h4><div>${esc([c.district,c.address].filter(Boolean).join(', '))||'—'}</div>
+<div class="a">${ph?`<a class="pr" href="tel:${esc(ph)}">Զանգահարել</a><a href="https://wa.me/${esc(ph.replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${ig?`<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Yerevan '+(c.address||'')+' '+c.name)}" target="_blank" rel="noopener">Քարտեզ</a>`:''}</div>
+${up?`<div class="m">Վերջին թարմացում՝ ${esc(up)}</div>`:''}
+<div class="a"><button id="rp">Սխալ կա՞ տվյալներում</button></div><div id="rf"></div>`;
+$('md').classList.add('on');$('cl').focus();$('cl').onclick=close;
+$('rp').onclick=()=>{$('rf').innerHTML='<textarea id="rt" rows="3" placeholder="Ինչն է սխալ կամ փոխվել"></textarea><div class="a"><button class="pr" id="rs2" style="background:var(--acc);color:#fff">Ուղարկել</button></div>';
+$('rs2').onclick=async()=>{const t=$('rt').value.trim();if(!t)return;try{await db.collection('reports').add({clubId:c.id,clubName:c.name,text:t.slice(0,1000),at:firebase.firestore.FieldValue.serverTimestamp()});$('rf').innerHTML='<div class="m">Շնորհակալություն, կստուգենք։</div>'}catch(e){$('rf').innerHTML='<div class="m">Չհաջողվեց ուղարկել։ Փորձիր նորից։</div>'}}}}
+function close(){$('md').classList.remove('on')}
+$('md').onclick=e=>{if(e.target.id==='md')close()};document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('c'))open(e.target.dataset.id)});
+$('list').onclick=e=>{const c=e.target.closest('.c');if(c)open(c.dataset.id)};
+</script></body></html>
