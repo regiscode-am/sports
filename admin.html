@@ -37,10 +37,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyCNiCUsb0Akh8g7XC681nctVO-On8F_FV8",authDomain:"sport-61884.firebaseapp.com",projectId:"sport-61884",storageBucket:"sport-61884.firebasestorage.app",messagingSenderId:"783595440749",appId:"1:783595440749:web:5b78acd003ec4328aa0d64"});
-const auth=firebase.auth(),db=firebase.firestore(),st=firebase.storage(),$=i=>document.getElementById(i);let clubs=[],editId=null,photo='',unsub=[];
+const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);let clubs=[],editId=null,photo='',unsub=[];
 const F=['name','sport','district','ageFrom','ageTo','price','phone','address','instagram','schedule','description'],NUM=['ageFrom','ageTo','price'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=t=>{const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',2500)};
@@ -58,7 +57,7 @@ $('file').onchange=e=>{const f=e.target.files[0];if(f){$('pv').src=URL.createObj
 $('sv').onclick=async()=>{const b=$('sv');if(!$('name').value.trim()||!$('sport').value.trim())return msg('Լրացրու անվանումը և սպորտը');b.disabled=true;b.textContent='Պահպանվում է…';
 try{const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:Number(v)):v});d.active=$('active').checked;
 const ref=editId?db.collection('clubs').doc(editId):db.collection('clubs').doc();const f=$('file').files[0];
-if(f){const s=await st.ref(`clubs/${ref.id}/${Date.now()}`).put(f);photo=await s.ref.getDownloadURL()}d.photo=photo;d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+if(f){const fd=new FormData();fd.append('file',f);fd.append('upload_preset','sports');const r=await fetch('https://api.cloudinary.com/v1_1/dvbu2nf6p/image/upload',{method:'POST',body:fd});const j=await r.json();if(!r.ok||!j.secure_url)throw new Error('Cloudinary: '+((j.error&&j.error.message)||r.status));photo=j.secure_url.replace('/upload/','/upload/f_auto,q_auto,w_900/')}d.photo=photo;d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
 await ref.set(d,{merge:true});msg('Պահպանվեց');show(false)}catch(e){msg('Սխալ՝ '+(e.code||e.message))}b.disabled=false;b.textContent='Պահպանել'};
 document.addEventListener('click',async e=>{const t=e.target,g=a=>t.getAttribute(a);
 if(g('data-ed')){const c=clubs.find(x=>x.id===g('data-ed'));if(c){$('t1').click();form(c)}}
