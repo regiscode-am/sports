@@ -25,11 +25,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div class="fw"><label>Անվանում *</label><input id="name"></div>
 <div><label>Սպորտ *</label><input id="sport" list="sl"></div><div><label>Թաղամաս</label><input id="district" list="dl"></div>
 <div><label>Տարիք՝ սկսած</label><input id="ageFrom" type="number" min="0"></div><div><label>Տարիք՝ մինչև</label><input id="ageTo" type="number" min="0"></div>
-<div><label>Գին (֏/ամիս)</label><input id="price" type="number" min="0"></div><div><label>Հեռախոս</label><input id="phone" placeholder="+374 ..."></div>
+<div class="fw"><label>Հեռախոս</label><input id="phone" placeholder="+374 ..."></div>
 <div class="fw"><label>Հասցե</label><input id="address"></div><div class="fw"><label>Instagram / կայք (https://…)</label><input id="instagram"></div>
 <div class="fw"><label>Ժամանակացույց</label><textarea id="schedule" rows="3" placeholder="Երկ, Չրք, Ուրբ 17:00–18:00"></textarea></div>
 <div class="fw"><label>Նկարագրություն</label><textarea id="description" rows="3"></textarea></div>
-<div class="fw"><label>Նկար</label><input id="file" type="file" accept="image/*"><img id="pv" alt="" style="max-width:160px;margin-top:6px;border-radius:8px;display:none"></div>
+<div class="fw"><label>Նկար</label><input id="file" type="file" accept="image/*"><img id="pv" alt="" style="max-width:160px;aspect-ratio:1/1;object-fit:cover;margin-top:6px;border-radius:8px;display:none"></div>
 <div class="fw"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="active" type="checkbox" style="width:auto" checked> Ակտիվ (երևում է կայքում)</label></div></div>
 <div class="r" style="margin-top:12px"><button id="cn">Չեղարկել</button><button class="pr" id="sv">Պահպանել</button></div></div></div></div>
 <datalist id="sl"></datalist><datalist id="dl"><option>Կենտրոն<option>Արաբկիր<option>Աջափնյակ<option>Ավան<option>Դավթաշեն<option>Էրեբունի<option>Մալաթիա-Սեբաստիա<option>Նոր Նորք<option>Նորք-Մարաշ<option>Նուբարաշեն<option>Շենգավիթ<option>Քանաքեռ-Զեյթուն</datalist>
@@ -40,7 +40,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script>
 firebase.initializeApp({apiKey:"AIzaSyCNiCUsb0Akh8g7XC681nctVO-On8F_FV8",authDomain:"sport-61884.firebaseapp.com",projectId:"sport-61884",storageBucket:"sport-61884.firebasestorage.app",messagingSenderId:"783595440749",appId:"1:783595440749:web:5b78acd003ec4328aa0d64"});
 const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);let clubs=[],editId=null,photo='',unsub=[];
-const F=['name','sport','district','ageFrom','ageTo','price','phone','address','instagram','schedule','description'],NUM=['ageFrom','ageTo','price'];
+const F=['name','sport','district','ageFrom','ageTo','phone','address','instagram','schedule','description'],NUM=['ageFrom','ageTo'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=t=>{const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',2500)};
 $('li').onclick=()=>auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(()=>$('le').textContent='Սխալ email կամ գաղտնաբառ');
@@ -57,7 +57,7 @@ $('file').onchange=e=>{const f=e.target.files[0];if(f){$('pv').src=URL.createObj
 $('sv').onclick=async()=>{const b=$('sv');if(!$('name').value.trim()||!$('sport').value.trim())return msg('Լրացրու անվանումը և սպորտը');b.disabled=true;b.textContent='Պահպանվում է…';
 try{const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:Number(v)):v});d.active=$('active').checked;
 const ref=editId?db.collection('clubs').doc(editId):db.collection('clubs').doc();const f=$('file').files[0];
-if(f){const fd=new FormData();fd.append('file',f);fd.append('upload_preset','sports');const r=await fetch('https://api.cloudinary.com/v1_1/dvbu2nf6p/image/upload',{method:'POST',body:fd});const j=await r.json();if(!r.ok||!j.secure_url)throw new Error('Cloudinary: '+((j.error&&j.error.message)||r.status));photo=j.secure_url.replace('/upload/','/upload/f_auto,q_auto,w_900/')}d.photo=photo;d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+if(f){const fd=new FormData();fd.append('file',f);fd.append('upload_preset','sports');const r=await fetch('https://api.cloudinary.com/v1_1/dvbu2nf6p/image/upload',{method:'POST',body:fd});const j=await r.json();if(!r.ok||!j.secure_url)throw new Error('Cloudinary: '+((j.error&&j.error.message)||r.status));photo=j.secure_url.replace('/upload/','/upload/f_auto,q_auto,w_900,h_900,c_fill,g_auto/')}d.photo=photo;d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
 await ref.set(d,{merge:true});msg('Պահպանվեց');show(false)}catch(e){msg('Սխալ՝ '+(e.code||e.message))}b.disabled=false;b.textContent='Պահպանել'};
 document.addEventListener('click',async e=>{const t=e.target,g=a=>t.getAttribute(a);
 if(g('data-ed')){const c=clubs.find(x=>x.id===g('data-ed'));if(c){$('t1').click();form(c)}}
