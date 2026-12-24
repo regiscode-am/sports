@@ -3,15 +3,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F3F5F9;--ink:#17203A;--mut:#5B6478;--acc:#A4133C;--ap:#FF9F1C;--card:#fff;--line:#DDE2EC}
-*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Armenian',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Armenian',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
 header{background:var(--ink);color:#fff;padding:22px 16px 18px}header h1{margin:0 0 4px;font-size:26px;font-weight:800;line-height:1.2}header p{margin:0 0 14px;color:#C5CBDB;font-size:14px}
 input,select,textarea,button{font:inherit}
 #q{width:100%;padding:13px 14px;border:0;border-radius:10px;font-size:16px}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;max-width:900px;margin:auto}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;width:100%;max-width:900px;margin:auto}
 .f select,.f input{padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
 .f #fa{grid-column:1/-1}.f button{grid-column:1/-1;background:none;border:0;color:var(--acc);font-weight:600;padding:4px}
-#cnt{max-width:900px;margin:0 auto;padding:0 16px 8px;color:var(--mut);font-size:14px}
-#list{max-width:900px;margin:auto;padding:0 16px;display:grid;gap:12px}
+#cnt{width:100%;max-width:900px;margin:0 auto;padding:0 16px 8px;color:var(--mut);font-size:14px}
+#list{width:100%;max-width:900px;margin:0 auto;padding:0 16px;display:grid;gap:12px}
 @media(min-width:700px){#list{grid-template-columns:1fr 1fr}.f{grid-template-columns:repeat(3,1fr) auto}#fa{grid-column:auto}.f button{grid-column:auto}}
 .c{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .c:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ap);outline-offset:2px}
@@ -29,6 +29,12 @@ input,select,textarea,button{font:inherit}
 pre{white-space:pre-wrap;font:inherit;margin:4px 0}textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:6px}
 .x{float:right;background:none;border:0;font-size:26px;cursor:pointer}
 .e{text-align:center;color:var(--mut);padding:40px 16px;grid-column:1/-1}
+footer{background:var(--ink);color:#fff;text-align:center;padding:24px 16px;margin-top:auto}
+#list{margin-bottom:32px}
+footer h2{margin:0 0 6px;font-size:18px}footer p{margin:0 auto 14px;max-width:520px;color:#C5CBDB;font-size:14px}
+.so{display:flex;justify-content:center;gap:14px}
+.so a{width:44px;height:44px;border-radius:50%;background:#ffffff1a;color:#fff;display:flex;align-items:center;justify-content:center}
+.so svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <header><h1>Գտեք սպորտային խումբ ձեր կամ ձեր երեխայի համար</h1><p>Բոլոր ակումբները մեկ տեղում՝ ժամ, հասցե, կոնտակտ</p>
 <input id="q" type="search" placeholder="Փնտրիր սպորտ կամ ակումբ…" aria-label="Որոնում"></header>
@@ -37,6 +43,16 @@ pre{white-space:pre-wrap;font:inherit;margin:4px 0}textarea{width:100%;padding:1
 <input id="fa" type="number" min="1" max="99" placeholder="Տարիք" aria-label="Տարիք">
 <button id="rs">Մաքրել ֆիլտրերը</button></div>
 <div id="cnt"></div><main id="list"><div class="e">Բեռնվում է…</div></main>
+<footer>
+<h2>Sportgroups.am</h2>
+<p>Ունե՞ք սպորտային ակումբ կամ հարց։ Գրեք մեզ՝ ձեր խումբը կայքում ավելացնելու կամ տվյալները թարմացնելու համար։</p>
+<div class="so">
+<a href="https://www.instagram.com/sportgroups.am/" target="_blank" rel="noopener" aria-label="Instagram՝ sportgroups.am" title="Instagram">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a>
+<a href="mailto:regiscode.am@gmail.com" aria-label="Էլ. փոստ՝ regiscode.am@gmail.com" title="Gmail">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+</div>
+</footer>
 <div id="md" role="dialog" aria-modal="true"><div id="bx"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
