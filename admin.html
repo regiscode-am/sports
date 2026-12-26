@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div id="v2" style="display:none"></div>
 <div id="fm" style="display:none" class="card"><h3 id="ft" style="margin-top:0"></h3><div class="g">
 <div class="fw"><label>Անվանում *</label><input id="name"></div>
-<div><label>Սպորտ *</label><input id="sport" list="sl"></div><div><label>Թաղամաս</label><input id="district" list="dl"></div>
+<div><label>Սպորտ *</label><input id="sport" list="sl" placeholder="Մի քանիսը՝ ստորակետով"></div><div><label>Թաղամաս</label><input id="district" list="dl"></div>
 <div class="fw"><label>Տարիքային սահմանափակում</label><div style="display:flex;gap:16px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="am" id="am1" style="width:auto" checked> Սկսած – մինչև</label><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="am" id="am2" style="width:auto"> Միայն նվազագույն տարիք</label></div></div>
 <div id="bf"><label id="lf">Տարիք՝ սկսած</label><input id="ageFrom" type="number" min="0"></div><div id="bt"><label>Տարիք՝ մինչև</label><input id="ageTo" type="number" min="0"></div>
 <div class="fw"><label>Հեռախոս</label><input id="phone" placeholder="+374 ..."></div>
@@ -47,7 +47,7 @@ const msg=t=>{const m=$('msg');m.textContent=t;m.style.display='block';setTimeou
 $('li').onclick=()=>auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(()=>$('le').textContent='Սխալ email կամ գաղտնաբառ');
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('li').click()};$('lo').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];$('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';if(!u)return;
-unsub.push(db.collection('clubs').onSnapshot(sn=>{clubs=sn.docs.map(d=>({id:d.id,...d.data()}));list();$('sl').innerHTML=[...new Set(clubs.map(c=>c.sport).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')},e=>msg('Տվյալները չբեռնվեցին')));
+unsub.push(db.collection('clubs').onSnapshot(sn=>{clubs=sn.docs.map(d=>({id:d.id,...d.data()}));list();$('sl').innerHTML=[...new Set(clubs.flatMap(c=>String(c.sport||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean)))].map(s=>`<option value="${esc(s)}">`).join('')},e=>msg('Տվյալները չբեռնվեցին')));
 unsub.push(db.collection('reports').orderBy('at','desc').onSnapshot(sn=>{$('rc').textContent=sn.size?`(${sn.size})`:'';$('v2').innerHTML=sn.size?sn.docs.map(d=>{const r=d.data();return`<div class="card"><b>${esc(r.clubName)}</b><p>${esc(r.text)}</p><div class="r"><span class="m">${r.at?r.at.toDate().toLocaleString('hy-AM'):''}</span><span><button data-ed="${esc(r.clubId)}">Բացել ակումբը</button> <button class="dg" data-rd="${d.id}">Ջնջել</button></span></div></div>`}).join(''):'<p class="m">Հաղորդումներ չկան։</p>'}))});
 function list(){const q=$('sq').value.toLowerCase();$('cl').innerHTML=clubs.filter(c=>!q||[c.name,c.sport,c.district].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>`<div class="card ${c.active?'':'off'}"><div class="r"><div><b>${esc(c.name)}</b><div class="m">${esc(c.sport)} · ${esc(c.district||'')} ${c.active?'':'· թաքցված'}</div></div><span><button data-ed="${c.id}">Խմբագրել</button> <button class="dg" data-dl="${c.id}">Ջնջել</button></span></div></div>`).join('')||'<p class="m">Ակումբներ դեռ չկան։ Սեղմիր «Նոր ակումբ»։</p>'}
 $('sq').oninput=list;
