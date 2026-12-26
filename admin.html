@@ -24,7 +24,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div id="fm" style="display:none" class="card"><h3 id="ft" style="margin-top:0"></h3><div class="g">
 <div class="fw"><label>Անվանում *</label><input id="name"></div>
 <div><label>Սպորտ *</label><input id="sport" list="sl"></div><div><label>Թաղամաս</label><input id="district" list="dl"></div>
-<div><label>Տարիք՝ սկսած</label><input id="ageFrom" type="number" min="0"></div><div><label>Տարիք՝ մինչև</label><input id="ageTo" type="number" min="0"></div>
+<div class="fw"><label>Տարիքային սահմանափակում</label><div style="display:flex;gap:16px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="am" id="am1" style="width:auto" checked> Սկսած – մինչև</label><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="am" id="am2" style="width:auto"> Միայն նվազագույն տարիք</label></div></div>
+<div id="bf"><label id="lf">Տարիք՝ սկսած</label><input id="ageFrom" type="number" min="0"></div><div id="bt"><label>Տարիք՝ մինչև</label><input id="ageTo" type="number" min="0"></div>
 <div class="fw"><label>Հեռախոս</label><input id="phone" placeholder="+374 ..."></div>
 <div class="fw"><label>Հասցե</label><input id="address"></div><div class="fw"><label>Instagram / կայք (https://…)</label><input id="instagram"></div>
 <div class="fw"><label>Ժամանակացույց</label><textarea id="schedule" rows="3" placeholder="Երկ, Չրք, Ուրբ 17:00–18:00"></textarea></div>
@@ -51,11 +52,13 @@ unsub.push(db.collection('reports').orderBy('at','desc').onSnapshot(sn=>{$('rc')
 function list(){const q=$('sq').value.toLowerCase();$('cl').innerHTML=clubs.filter(c=>!q||[c.name,c.sport,c.district].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>`<div class="card ${c.active?'':'off'}"><div class="r"><div><b>${esc(c.name)}</b><div class="m">${esc(c.sport)} · ${esc(c.district||'')} ${c.active?'':'· թաքցված'}</div></div><span><button data-ed="${c.id}">Խմբագրել</button> <button class="dg" data-dl="${c.id}">Ջնջել</button></span></div></div>`).join('')||'<p class="m">Ակումբներ դեռ չկան։ Սեղմիր «Նոր ակումբ»։</p>'}
 $('sq').oninput=list;
 function show(f){$('fm').style.display=f?'block':'none';$('v1').style.display=f?'none':'block'}
-function form(c){editId=c?c.id:null;photo=c?c.photo||'':'';$('ft').textContent=c?'Խմբագրել ակումբը':'Նոր ակումբ';F.forEach(k=>$(k).value=c&&c[k]!=null?c[k]:'');$('active').checked=c?c.active!==false:true;$('file').value='';$('pv').style.display=photo?'block':'none';$('pv').src=photo;show(true);window.scrollTo(0,0)}
+function form(c){editId=c?c.id:null;photo=c?c.photo||'':'';$('ft').textContent=c?'Խմբագրել ակումբը':'Նոր ակումբ';F.forEach(k=>$(k).value=c&&c[k]!=null?c[k]:'');$('active').checked=c?c.active!==false:true;$('file').value='';const min=!!(c&&c.ageFrom&&!c.ageTo);$('am2').checked=min;$('am1').checked=!min;ageMode();$('pv').style.display=photo?'block':'none';$('pv').src=photo;show(true);window.scrollTo(0,0)}
+function ageMode(){const min=$('am2').checked;$('bt').style.display=min?'none':'';$('bf').className=min?'fw':'';$('lf').textContent=min?'Նվազագույն տարիք':'Տարիք՝ սկսած'}
+$('am1').onchange=$('am2').onchange=ageMode;
 $('nw').onclick=()=>form(null);$('cn').onclick=()=>show(false);
 $('file').onchange=e=>{const f=e.target.files[0];if(f){$('pv').src=URL.createObjectURL(f);$('pv').style.display='block'}};
 $('sv').onclick=async()=>{const b=$('sv');if(!$('name').value.trim()||!$('sport').value.trim())return msg('Լրացրու անվանումը և սպորտը');b.disabled=true;b.textContent='Պահպանվում է…';
-try{const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:Number(v)):v});d.active=$('active').checked;
+try{const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:Number(v)):v});d.active=$('active').checked;if($('am2').checked)d.ageTo=null;
 const ref=editId?db.collection('clubs').doc(editId):db.collection('clubs').doc();const f=$('file').files[0];
 if(f){const fd=new FormData();fd.append('file',f);fd.append('upload_preset','sports');const r=await fetch('https://api.cloudinary.com/v1_1/dvbu2nf6p/image/upload',{method:'POST',body:fd});const j=await r.json();if(!r.ok||!j.secure_url)throw new Error('Cloudinary: '+((j.error&&j.error.message)||r.status));photo=j.secure_url.replace('/upload/','/upload/f_auto,q_auto,w_900,h_900,c_fill,g_auto/')}d.photo=photo;d.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
 await ref.set(d,{merge:true});msg('Պահպանվեց');show(false)}catch(e){msg('Սխալ՝ '+(e.code||e.message))}b.disabled=false;b.textContent='Պահպանել'};
