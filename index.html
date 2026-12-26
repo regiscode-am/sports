@@ -35,21 +35,22 @@ footer h2{margin:0 0 6px;font-size:18px}footer p{margin:0 auto 14px;max-width:52
 .so{display:flex;justify-content:center;gap:14px}
 .so a{width:44px;height:44px;border-radius:50%;background:#ffffff1a;color:#fff;display:flex;align-items:center;justify-content:center}
 .so svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lg{display:flex;justify-content:flex-end;gap:6px;margin-bottom:12px}.lg button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer}.lg button[aria-pressed="true"]{background:var(--ap);border-color:var(--ap);color:var(--ink)}
 </style></head><body>
-<header><h1>Գտեք սպորտային խումբ ձեր կամ ձեր երեխայի համար</h1><p>Բոլոր ակումբները մեկ տեղում՝ ժամ, հասցե, կոնտակտ</p>
-<input id="q" type="search" placeholder="Փնտրիր սպորտ կամ ակումբ…" aria-label="Որոնում"></header>
-<div class="f"><select id="fs" aria-label="Սպորտ"><option value="">Բոլոր սպորտները</option></select>
-<select id="fd" aria-label="Թաղամաս"><option value="">Բոլոր թաղամասերը</option></select>
-<input id="fa" type="number" min="1" max="99" placeholder="Տարիք" aria-label="Տարիք">
-<button id="rs">Մաքրել ֆիլտրերը</button></div>
+<header><div class="lg"><button data-l="hy">ՀԱՅ</button><button data-l="en">ENG</button><button data-l="ru">РУС</button></div><h1 data-i="h1">Գտեք սպորտային խումբ ձեր կամ ձեր երեխայի համար</h1><p data-i="sub">Բոլոր ակումբները մեկ տեղում՝ ժամ, հասցե, կոնտակտ</p>
+<input id="q" data-ph="search" data-al="searchL" type="search" placeholder="Փնտրիր սպորտ կամ ակումբ…" aria-label="Որոնում"></header>
+<div class="f"><select id="fs" data-al="sport" aria-label="Սպորտ"><option value="">Բոլոր սպորտները</option></select>
+<select id="fd" data-al="district" aria-label="Թաղամաս"><option value="">Բոլոր թաղամասերը</option></select>
+<input id="fa" data-ph="age" data-al="age" type="number" min="1" max="99" placeholder="Տարիք" aria-label="Տարիք">
+<button id="rs" data-i="clear">Մաքրել ֆիլտրերը</button></div>
 <div id="cnt"></div><main id="list"><div class="e">Բեռնվում է…</div></main>
 <footer>
 <h2>Sportgroups.am</h2>
-<p>Ունե՞ք սպորտային ակումբ կամ հարց։ Գրեք մեզ՝ ձեր խումբը կայքում ավելացնելու կամ տվյալները թարմացնելու համար։</p>
+<p data-i="foot">Ունե՞ք սպորտային ակումբ կամ հարց։ Գրեք մեզ՝ ձեր խումբը կայքում ավելացնելու կամ տվյալները թարմացնելու համար։</p>
 <div class="so">
-<a href="https://www.instagram.com/sportgroups.am/" target="_blank" rel="noopener" aria-label="Instagram՝ sportgroups.am" title="Instagram">
+<a href="https://www.instagram.com/sportgroups.am/" target="_blank" rel="noopener" aria-label="Instagram: sportgroups.am" title="Instagram">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></a>
-<a href="mailto:regiscode.am@gmail.com" aria-label="Էլ. փոստ՝ regiscode.am@gmail.com" title="Gmail">
+<a href="mailto:regiscode.am@gmail.com" aria-label="Gmail: regiscode.am@gmail.com" title="Gmail">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
 </div>
 </footer>
@@ -59,31 +60,121 @@ footer h2{margin:0 0 6px;font-size:18px}footer p{margin:0 auto 14px;max-width:52
 <script>
 firebase.initializeApp({apiKey:"AIzaSyCNiCUsb0Akh8g7XC681nctVO-On8F_FV8",authDomain:"sport-61884.firebaseapp.com",projectId:"sport-61884",storageBucket:"sport-61884.firebasestorage.app",messagingSenderId:"783595440749",appId:"1:783595440749:web:5b78acd003ec4328aa0d64"});
 const db=firebase.firestore(),$=i=>document.getElementById(i);let clubs=[];
+const T={"hy": {"title": "Սպորտային խմբեր Հայաստանում", "h1": "Գտեք սպորտային խումբ ձեր կամ ձեր երեխայի համար", "sub": "Բոլոր ակումբները մեկ տեղում՝ ժամ, հասցե, կոնտակտ", "search": "Փնտրիր սպորտ կամ ակումբ…", "searchL": "Որոնում", "sport": "Սպորտ", "district": "Թաղամաս", "age": "Տարիք", "clear": "Մաքրել ֆիլտրերը", "allS": "Բոլոր սպորտները", "allD": "Բոլոր թաղամասերը", "all": "Բոլոր տարիքները", "years": "տարեկան", "loading": "Բեռնվում է…", "err": "Չհաջողվեց բեռնել տվյալները։ Թարմացրու էջը։", "found": "Գտնվեց՝", "none": "Ոչինչ չգտնվեց։ Փոխիր ֆիլտրերը կամ որոնումը։", "schedule": "Ժամանակացույց", "address": "Հասցե", "call": "Զանգահարել", "map": "Քարտեզ", "updated": "Վերջին թարմացում՝", "wrong": "Սխալ կա՞ տվյալներում", "ph": "Ինչն է սխալ կամ փոխվել", "send": "Ուղարկել", "thanks": "Շնորհակալություն, կստուգենք։", "fail": "Չհաջողվեց ուղարկել։ Փորձիր նորից։", "close": "Փակել", "foot": "Ունե՞ք սպորտային ակումբ կամ հարց։ Գրեք մեզ՝ ձեր խումբը կայքում ավելացնելու կամ տվյալները թարմացնելու համար։"}, "en": {"title": "Sports groups in Armenia", "h1": "Find a sports group for you or your child", "sub": "All clubs in one place: hours, address, contacts", "search": "Search for a sport or club…", "searchL": "Search", "sport": "Sport", "district": "District", "age": "Age", "clear": "Clear filters", "allS": "All sports", "allD": "All districts", "all": "All ages", "years": "years", "loading": "Loading…", "err": "Could not load the data. Please refresh the page.", "found": "Found:", "none": "Nothing found. Try changing the filters or search.", "schedule": "Schedule", "address": "Address", "call": "Call", "map": "Map", "updated": "Last updated:", "wrong": "Is something wrong?", "ph": "What is wrong or has changed?", "send": "Send", "thanks": "Thank you, we will check.", "fail": "Could not send. Please try again.", "close": "Close", "foot": "Do you run a sports club or have a question? Write to us to add your group or update its details."}, "ru": {"title": "Спортивные группы в Армении", "h1": "Найдите спортивную секцию для себя или ребёнка", "sub": "Все клубы в одном месте: время, адрес, контакты", "search": "Поиск спорта или клуба…", "searchL": "Поиск", "sport": "Спорт", "district": "Район", "age": "Возраст", "clear": "Сбросить фильтры", "allS": "Все виды спорта", "allD": "Все районы", "all": "Все возрасты", "years": "лет", "loading": "Загрузка…", "err": "Не удалось загрузить данные. Обновите страницу.", "found": "Найдено:", "none": "Ничего не найдено. Измените фильтры или запрос.", "schedule": "Расписание", "address": "Адрес", "call": "Позвонить", "map": "Карта", "updated": "Последнее обновление:", "wrong": "Ошибка в данных?", "ph": "Что неверно или изменилось?", "send": "Отправить", "thanks": "Спасибо, мы проверим.", "fail": "Не удалось отправить. Попробуйте ещё раз.", "close": "Закрыть", "foot": "У вас есть спортивный клуб или вопрос? Напишите нам, чтобы добавить группу или обновить данные."}};
+const D={"ֆուտբոլ": {"en": "Football", "ru": "Футбол"}, "բասկետբոլ": {"en": "Basketball", "ru": "Баскетбол"}, "վոլեյբոլ": {"en": "Volleyball", "ru": "Волейбол"}, "թենիս": {"en": "Tennis", "ru": "Теннис"}, "սեղանի թենիս": {"en": "Table tennis", "ru": "Настольный теннис"}, "լող": {"en": "Swimming", "ru": "Плавание"}, "շախմատ": {"en": "Chess", "ru": "Шахматы"}, "բռնցքամարտ": {"en": "Boxing", "ru": "Бокс"}, "ըմբշամարտ": {"en": "Wrestling", "ru": "Борьба"}, "ձյուդո": {"en": "Judo", "ru": "Дзюдо"}, "կարատե": {"en": "Karate", "ru": "Карате"}, "թաեքվոնդո": {"en": "Taekwondo", "ru": "Тхэквондо"}, "սամբո": {"en": "Sambo", "ru": "Самбо"}, "մարմնամարզություն": {"en": "Gymnastics", "ru": "Гимнастика"}, "աթլետիկա": {"en": "Athletics", "ru": "Лёгкая атлетика"}, "ծանրամարտ": {"en": "Weightlifting", "ru": "Тяжёлая атлетика"}, "պար": {"en": "Dance", "ru": "Танцы"}, "յոգա": {"en": "Yoga", "ru": "Йога"}, "սուսերամարտ": {"en": "Fencing", "ru": "Фехтование"}, "աջափնյակ": {"en": "Ajapnyak", "ru": "Ачапняк"}, "արաբկիր": {"en": "Arabkir", "ru": "Арабкир"}, "ավան": {"en": "Avan", "ru": "Аван"}, "դավթաշեն": {"en": "Davtashen", "ru": "Давташен"}, "էրեբունի": {"en": "Erebuni", "ru": "Эребуни"}, "կենտրոն": {"en": "Kentron", "ru": "Кентрон"}, "մալաթիա-սեբաստիա": {"en": "Malatia-Sebastia", "ru": "Малатия-Себастия"}, "նոր նորք": {"en": "Nor Nork", "ru": "Нор Норк"}, "նորք-մարաշ": {"en": "Nork-Marash", "ru": "Норк-Мараш"}, "նուբարաշեն": {"en": "Nubarashen", "ru": "Нубарашен"}, "շենգավիթ": {"en": "Shengavit", "ru": "Шенгавит"}, "քանաքեռ-զեյթուն": {"en": "Kanaker-Zeytun", "ru": "Канакер-Зейтун"}};
+let L='hy',loaded=false,failed=false,openId=null;
+try{const x=localStorage.getItem('lang');if(T[x])L=x}catch(e){}
+const t=k=>T[L][k];
+const PH=`գեղարվեստական մարմնամարզություն|Rhythmic gymnastics|Художественная гимнастика
+սպորտային մարմնամարզություն|Artistic gymnastics|Спортивная гимнастика
+սպորտային պարեր|Ballroom dancing|Спортивные танцы
+ազգային պարեր|National dances|Национальные танцы
+սեղանի թենիս|Table tennis|Настольный теннис
+ազատ ոճի ըմբշամարտ|Freestyle wrestling|Вольная борьба
+հունահռոմեական ըմբշամարտ|Greco-Roman wrestling|Греко-римская борьба
+ջրային պոլո|Water polo|Водное поло
+ձեռնամարտ|Hand-to-hand combat|Рукопашный бой
+ձեռքի գնդակ|Handball|Гандбол
+հեծանվասպորտ|Cycling|Велоспорт
+ձիասպորտ|Equestrian sport|Конный спорт
+հրաձգություն|Shooting|Стрельба
+նետաձգություն|Archery|Стрельба из лука
+լեռնագնացություն|Mountaineering|Альпинизм
+ժայռամագլցում|Rock climbing|Скалолазание
+դահուկասպորտ|Skiing|Лыжный спорт
+գեղասահք|Figure skating|Фигурное катание
+բադմինտոն|Badminton|Бадминтон
+ռեգբի|Rugby|Регби
+հոկեյ|Hockey|Хоккей
+կիքբոքսինգ|Kickboxing|Кикбоксинг
+ջիու-ջիթսու|Jiu-jitsu|Джиу-джитсу
+ուշու|Wushu|Ушу
+այկիդո|Aikido|Айкидо
+ֆիթնես|Fitness|Фитнес
+պիլատես|Pilates|Пилатес
+ակրոբատիկա|Acrobatics|Акробатика
+բալետ|Ballet|Балет
+շաշկի|Checkers|Шашки
+ֆուտզալ|Futsal|Футзал
+վարչական շրջան|district|административный район
+խճուղի|Highway|шоссе
+պողոտա|Ave.|пр.
+փողոց|St.|ул.
+փող.|St.|ул.
+պող.|Ave.|пр.
+նրբանցք|Lane|пер.
+փակուղի|Dead end|тупик
+հրապարակ|Square|пл.
+թաղամաս|district|квартал
+զանգված|block|массив
+շենք|bldg.|зд.
+բնակարան|apt.|кв.
+հարկ|floor|этаж
+դպրոց|School|школа
+մարզադպրոց|Sports school|спортшкола
+մարզահամալիր|Sports complex|спорткомплекс
+մարզադաշտ|Stadium|стадион
+երևան|Yerevan|Ереван
+գյումրի|Gyumri|Гюмри
+վանաձոր|Vanadzor|Ванадзор
+աբովյան|Abovyan|Абовяна
+մաշտոցի|Mashtots|Маштоца
+բաղրամյան|Baghramyan|Баграмяна
+կոմիտասի|Komitas|Комитаса
+տիգրան մեծի|Tigran Mets|Тиграна Меца
+սայաթ-նովայի|Sayat-Nova|Саят-Новы
+տերյան|Teryan|Теряна
+նալբանդյան|Nalbandyan|Налбандяна
+արշակունյաց|Arshakunyats|Аршакуняц
+հյուսիսային|Northern|Северный`.split('\n').map(x=>x.split('|')).concat(Object.entries(D).map(([k,v])=>[k,v.en,v.ru])).sort((a,b)=>b[0].length-a[0].length);
+const AM='աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆ';
+const TL={en:'a,b,g,d,e,z,e,e,t,zh,i,l,kh,ts,k,h,dz,gh,ch,m,y,n,sh,o,ch,p,j,r,s,v,t,r,ts,v,p,k,o,f'.split(','),ru:'а,б,г,д,е,з,э,ы,т,ж,и,л,х,ц,к,h,дз,г,ч,м,й,н,ш,о,ч,п,дж,р,с,в,т,р,ц,в,п,к,о,ф'.split(',')};
+TL.ru[AM.indexOf('հ')]='г';
+const translit=(w,l)=>{const lw=w.toLowerCase();let x=lw.replace(/^ո(?!ւ)/,l==='en'?'vo':'во').replace(/^ե/,l==='en'?'ye':'е').replace(/ու/g,l==='en'?'u':'у').replace(/և/g,l==='en'?'ev':'ев').replace(/յա/g,l==='en'?'ya':'я').replace(/յո/g,l==='en'?'yo':'ё');
+x=[...x].map(ch=>{const i=AM.indexOf(ch);return i<0?ch:TL[l][i]}).join('');
+return w[0]!==lw[0]?x.charAt(0).toUpperCase()+x.slice(1):x};
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const auto=(v,l)=>{let x=String(v).replace(/(\d)-?(?:րդ|ին)(?![ա-ֆև])/g,l==='en'?'$1':'$1-й');
+for(const [hy,en,ru] of PH)x=x.replace(new RegExp('(?<![Ա-֏])'+reEsc(hy)+'(?![ա-ֆև])','giu'),l==='en'?en:ru);
+x=x.replace(/[Ա-Ֆա-ֆև]+/g,w=>translit(w,l)).replace(/։/g,'.').replace(/՝/g,',');
+return l==='ru'?x.replace(/(^|, )([А-ЯЁ][А-Яа-яЁё\- ]*?) (ул\.|пр\.|пл\.|пер\.)/g,'$1$3 $2'):x};
+const tr=(c,f)=>{const v=c[f]||'';if(L==='hy'||!v)return v;if(c[f+'_'+L])return c[f+'_'+L];
+return f==='sport'||f==='district'||f==='address'?auto(v,L):v};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ages=c=>c.ageFrom||c.ageTo?`${c.ageFrom||0}–${c.ageTo||'+'} տարեկան`:'Բոլոր տարիքները';
+const ages=c=>c.ageFrom||c.ageTo?`${c.ageFrom||0}–${c.ageTo||'+'} ${t('years')}`:t('all');
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-function fill(id,arr,all){const s=$(id),v=s.value;s.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');s.value=v}
+function fill(id,field,all){const s=$(id),v=s.value,m=new Map(clubs.filter(c=>c[field]).map(c=>[c[field],tr(c,field)]));s.innerHTML=`<option value="">${esc(all)}</option>`+[...m].sort((x,y)=>x[1].localeCompare(y[1],L)).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');s.value=v}
+const fills=()=>{fill('fs','sport',t('allS'));fill('fd','district',t('allD'))};
 db.collection('clubs').where('active','==',true).onSnapshot(sn=>{clubs=sn.docs.map(d=>({id:d.id,...d.data()}));
-fill('fs',[...new Set(clubs.map(c=>c.sport).filter(Boolean))].sort(),'Բոլոր սպորտները');
-fill('fd',[...new Set(clubs.map(c=>c.district).filter(Boolean))].sort(),'Բոլոր թաղամասերը');render()},
-e=>{$('list').innerHTML='<div class="e">Չհաջողվեց բեռնել տվյալները։ Թարմացրու էջը։</div>'});
-function render(){const q=$('q').value.trim().toLowerCase(),s=$('fs').value,d=$('fd').value,a=+$('fa').value;
-const r=clubs.filter(c=>(!s||c.sport===s)&&(!d||c.district===d)&&(!a||((!c.ageFrom||a>=c.ageFrom)&&(!c.ageTo||a<=c.ageTo)))&&(!q||[c.name,c.sport,c.district,c.address,c.description].join(' ').toLowerCase().includes(q))).sort((x,y)=>(x.name||'').localeCompare(y.name||''));
-$('cnt').textContent=r.length?`Գտնվեց՝ ${r.length}`:'';
-$('list').innerHTML=r.length?r.map(c=>`<article class="c" tabindex="0" data-id="${esc(c.id)}">${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="" loading="lazy">`:''}<div><h3>${esc(c.name)}</h3><span class="b">${esc(c.sport)}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span><div class="m">${esc(c.district||'')}${c.address?', '+esc(c.address):''}</div></div></article>`).join(''):'<div class="e">Ոչինչ չգտնվեց։ Փոխիր ֆիլտրերը կամ որոնումը։</div>'}
+loaded=true;failed=false;fills();render()},
+e=>{failed=true;render()});
+function render(){if(failed||!loaded){$('cnt').textContent='';$('list').innerHTML=`<div class="e">${t(failed?'err':'loading')}</div>`;return}
+const q=$('q').value.trim().toLowerCase(),s=$('fs').value,d=$('fd').value,a=+$('fa').value;
+const r=clubs.filter(c=>(!s||c.sport===s)&&(!d||c.district===d)&&(!a||((!c.ageFrom||a>=c.ageFrom)&&(!c.ageTo||a<=c.ageTo)))&&(!q||['name','sport','district','address','description'].map(f=>(c[f]||'')+' '+tr(c,f)).join(' ').toLowerCase().includes(q))).sort((x,y)=>tr(x,'name').localeCompare(tr(y,'name'),L));
+$('cnt').textContent=r.length?`${t('found')} ${r.length}`:'';
+$('list').innerHTML=r.length?r.map(c=>`<article class="c" tabindex="0" data-id="${esc(c.id)}">${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="" loading="lazy">`:''}<div><h3>${esc(tr(c,'name'))}</h3><span class="b">${esc(tr(c,'sport'))}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span><div class="m">${esc(tr(c,'district'))}${c.address?', '+esc(tr(c,'address')):''}</div></div></article>`).join(''):`<div class="e">${t('none')}</div>`}
 ['q','fs','fd','fa'].forEach(i=>$(i).addEventListener('input',render));
 $('rs').onclick=()=>{['q','fs','fd','fa'].forEach(i=>$(i).value='');render()};
-function open(id){const c=clubs.find(x=>x.id===id);if(!c)return;const ph=(c.phone||'').replace(/[^\d+]/g,''),ig=safeUrl(c.instagram),up=c.updatedAt&&c.updatedAt.toDate?c.updatedAt.toDate().toLocaleDateString('hy-AM'):'';
-$('bx').innerHTML=`<button class="x" id="cl" aria-label="Փակել">×</button>${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="">`:''}<h2 style="margin:0 0 6px">${esc(c.name)}</h2><span class="b">${esc(c.sport)}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span>
-${c.description?`<pre>${esc(c.description)}</pre>`:''}${c.schedule?`<h4 style="margin:12px 0 2px">Ժամանակացույց</h4><pre>${esc(c.schedule)}</pre>`:''}
-<h4 style="margin:12px 0 2px">Հասցե</h4><div>${esc([c.district,c.address].filter(Boolean).join(', '))||'—'}</div>
-<div class="a">${ph?`<a class="pr" href="tel:${esc(ph)}">Զանգահարել</a><a href="https://wa.me/${esc(ph.replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${ig?`<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Yerevan '+(c.address||'')+' '+c.name)}" target="_blank" rel="noopener">Քարտեզ</a>`:''}</div>
-${up?`<div class="m">Վերջին թարմացում՝ ${esc(up)}</div>`:''}
-<div class="a"><button id="rp">Սխալ կա՞ տվյալներում</button></div><div id="rf"></div>`;
+function open(id){const c=clubs.find(x=>x.id===id);if(!c)return;openId=id;const ph=(c.phone||'').replace(/[^\d+]/g,''),ig=safeUrl(c.instagram),up=c.updatedAt&&c.updatedAt.toDate?c.updatedAt.toDate().toLocaleDateString({hy:'hy-AM',en:'en-GB',ru:'ru-RU'}[L]):'';
+$('bx').innerHTML=`<button class="x" id="cl" aria-label="${t('close')}">×</button>${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="">`:''}<h2 style="margin:0 0 6px">${esc(tr(c,'name'))}</h2><span class="b">${esc(tr(c,'sport'))}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span>
+${c.description?`<pre>${esc(tr(c,'description'))}</pre>`:''}${c.schedule?`<h4 style="margin:12px 0 2px">${t('schedule')}</h4><pre>${esc(tr(c,'schedule'))}</pre>`:''}
+<h4 style="margin:12px 0 2px">${t('address')}</h4><div>${esc([tr(c,'district'),tr(c,'address')].filter(Boolean).join(', '))||'—'}</div>
+<div class="a">${ph?`<a class="pr" href="tel:${esc(ph)}">${t('call')}</a><a href="https://wa.me/${esc(ph.replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${ig?`<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Yerevan '+(c.address||'')+' '+c.name)}" target="_blank" rel="noopener">${t('map')}</a>`:''}</div>
+${up?`<div class="m">${t('updated')} ${esc(up)}</div>`:''}
+<div class="a"><button id="rp">${t('wrong')}</button></div><div id="rf"></div>`;
 $('md').classList.add('on');$('cl').focus();$('cl').onclick=close;
-$('rp').onclick=()=>{$('rf').innerHTML='<textarea id="rt" rows="3" placeholder="Ինչն է սխալ կամ փոխվել"></textarea><div class="a"><button class="pr" id="rs2" style="background:var(--acc);color:#fff">Ուղարկել</button></div>';
-$('rs2').onclick=async()=>{const t=$('rt').value.trim();if(!t)return;try{await db.collection('reports').add({clubId:c.id,clubName:c.name,text:t.slice(0,1000),at:firebase.firestore.FieldValue.serverTimestamp()});$('rf').innerHTML='<div class="m">Շնորհակալություն, կստուգենք։</div>'}catch(e){$('rf').innerHTML='<div class="m">Չհաջողվեց ուղարկել։ Փորձիր նորից։</div>'}}}}
-function close(){$('md').classList.remove('on')}
+$('rp').onclick=()=>{$('rf').innerHTML=`<textarea id="rt" rows="3" placeholder="${t('ph')}"></textarea><div class="a"><button class="pr" id="rs2" style="background:var(--acc);color:#fff">${t('send')}</button></div>`;
+$('rs2').onclick=async()=>{const msg=$('rt').value.trim();if(!msg)return;try{await db.collection('reports').add({clubId:c.id,clubName:c.name,text:msg.slice(0,1000),at:firebase.firestore.FieldValue.serverTimestamp()});$('rf').innerHTML=`<div class="m">${t('thanks')}</div>`}catch(e){$('rf').innerHTML=`<div class="m">${t('fail')}</div>`}}}}
+function close(){openId=null;$('md').classList.remove('on')}
+function setLang(l){L=l;try{localStorage.setItem('lang',l)}catch(e){}
+document.documentElement.lang=l;document.title=t('title');
+document.querySelectorAll('[data-i]').forEach(x=>x.textContent=t(x.dataset.i));
+document.querySelectorAll('[data-ph]').forEach(x=>x.placeholder=t(x.dataset.ph));
+document.querySelectorAll('[data-al]').forEach(x=>x.setAttribute('aria-label',t(x.dataset.al)));
+document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===l));
+fills();render();if(openId)open(openId)}
+document.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>setLang(x.dataset.l));
+setLang(L);
 $('md').onclick=e=>{if(e.target.id==='md')close()};document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('c'))open(e.target.dataset.id)});
 $('list').onclick=e=>{const c=e.target.closest('.c');if(c)open(c.dataset.id)};
 </script></body></html>
