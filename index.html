@@ -75,7 +75,10 @@ const D={"ֆուտբոլ": {"en": "Football", "ru": "Футбол"}, "բասկե
 let L='hy',loaded=false,failed=false,openId=null;
 try{const x=localStorage.getItem('lang');if(T[x])L=x}catch(e){}
 const t=k=>T[L][k];
-const PH=`գեղարվեստական մարմնամարզություն|Rhythmic gymnastics|Художественная гимнастика
+const PH=`սպորտային գիմնաստիկա|Artistic gymnastics|Спортивная гимнастика
+գեղարվեստական գիմնաստիկա|Rhythmic gymnastics|Художественная гимнастика
+գիմնաստիկա|Gymnastics|Гимнастика
+գեղարվեստական մարմնամարզություն|Rhythmic gymnastics|Художественная гимнастика
 սպորտային մարմնամարզություն|Artistic gymnastics|Спортивная гимнастика
 սպորտային պարեր|Ballroom dancing|Спортивные танцы
 ազգային պարեր|National dances|Национальные танцы
@@ -153,20 +156,23 @@ return f==='sport'||f==='district'||f==='address'?auto(v,L):v};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ages=c=>c.ageFrom||c.ageTo?`${c.ageTo?`${c.ageFrom||0}–${c.ageTo}`:`${c.ageFrom}+`} ${t('years')}`:t('all');
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-function fill(id,field,all){const s=$(id),v=s.value,m=new Map(clubs.filter(c=>c[field]).map(c=>[c[field],tr(c,field)]));s.innerHTML=`<option value="">${esc(all)}</option>`+[...m].sort((x,y)=>x[1].localeCompare(y[1],L)).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');s.value=v}
+const split=v=>String(v||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+const sports=c=>{const own=split(c['sport_'+L]);return split(c.sport).map((k,i)=>[k,L==='hy'?k:own[i]||auto(k,L)])};
+const badges=c=>sports(c).map(x=>`<span class="b">${esc(x[1])}</span>`).join('');
+function fill(id,field,all){const s=$(id),v=s.value,m=new Map(field==='sport'?clubs.flatMap(sports):clubs.filter(c=>c[field]).map(c=>[c[field],tr(c,field)]));s.innerHTML=`<option value="">${esc(all)}</option>`+[...m].sort((x,y)=>x[1].localeCompare(y[1],L)).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');s.value=v}
 const fills=()=>{fill('fs','sport',t('allS'));fill('fd','district',t('allD'))};
 db.collection('clubs').where('active','==',true).onSnapshot(sn=>{clubs=sn.docs.map(d=>({id:d.id,...d.data()}));
 loaded=true;failed=false;fills();render()},
 e=>{failed=true;render()});
 function render(){if(failed||!loaded){$('cnt').textContent='';$('list').innerHTML=`<div class="e">${t(failed?'err':'loading')}</div>`;return}
 const q=$('q').value.trim().toLowerCase(),s=$('fs').value,d=$('fd').value,a=+$('fa').value;
-const r=clubs.filter(c=>(!s||c.sport===s)&&(!d||c.district===d)&&(!a||((!c.ageFrom||a>=c.ageFrom)&&(!c.ageTo||a<=c.ageTo)))&&(!q||['name','sport','district','address','description'].map(f=>(c[f]||'')+' '+tr(c,f)).join(' ').toLowerCase().includes(q))).sort((x,y)=>tr(x,'name').localeCompare(tr(y,'name'),L));
+const r=clubs.filter(c=>(!s||split(c.sport).includes(s))&&(!d||c.district===d)&&(!a||((!c.ageFrom||a>=c.ageFrom)&&(!c.ageTo||a<=c.ageTo)))&&(!q||['name','sport','district','address','description'].map(f=>(c[f]||'')+' '+tr(c,f)).join(' ').toLowerCase().includes(q))).sort((x,y)=>tr(x,'name').localeCompare(tr(y,'name'),L));
 $('cnt').textContent=r.length?`${t('found')} ${r.length}`:'';
-$('list').innerHTML=r.length?r.map(c=>`<article class="c" tabindex="0" data-id="${esc(c.id)}">${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="" loading="lazy">`:''}<div><h3>${esc(tr(c,'name'))}</h3><span class="b">${esc(tr(c,'sport'))}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span><div class="m">${esc(tr(c,'district'))}${c.address?', '+esc(tr(c,'address')):''}</div></div></article>`).join(''):`<div class="e">${t('none')}</div>`}
+$('list').innerHTML=r.length?r.map(c=>`<article class="c" tabindex="0" data-id="${esc(c.id)}">${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="" loading="lazy">`:''}<div><h3>${esc(tr(c,'name'))}</h3>${badges(c)}<span class="b" style="background:#E6E9F2">${esc(ages(c))}</span><div class="m">${esc(tr(c,'district'))}${c.address?', '+esc(tr(c,'address')):''}</div></div></article>`).join(''):`<div class="e">${t('none')}</div>`}
 ['q','fs','fd','fa'].forEach(i=>$(i).addEventListener('input',render));
 $('rs').onclick=()=>{['q','fs','fd','fa'].forEach(i=>$(i).value='');render()};
 function open(id){const c=clubs.find(x=>x.id===id);if(!c)return;openId=id;const ph=(c.phone||'').replace(/[^\d+]/g,''),ig=safeUrl(c.instagram),up=c.updatedAt&&c.updatedAt.toDate?c.updatedAt.toDate().toLocaleDateString({hy:'hy-AM',en:'en-GB',ru:'ru-RU'}[L]):'';
-$('bx').innerHTML=`<button class="x" id="cl" aria-label="${t('close')}">×</button>${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="">`:''}<h2 style="margin:0 0 6px">${esc(tr(c,'name'))}</h2><span class="b">${esc(tr(c,'sport'))}</span><span class="b" style="background:#E6E9F2">${esc(ages(c))}</span>
+$('bx').innerHTML=`<button class="x" id="cl" aria-label="${t('close')}">×</button>${safeUrl(c.photo)?`<img src="${esc(c.photo)}" alt="">`:''}<h2 style="margin:0 0 6px">${esc(tr(c,'name'))}</h2>${badges(c)}<span class="b" style="background:#E6E9F2">${esc(ages(c))}</span>
 ${c.description?`<button class="db" id="ob"><span>📋</span><span>${t('desc')}</span><span>›</span></button>`:''}${c.schedule?`<h4 style="margin:12px 0 2px">${t('schedule')}</h4><pre>${esc(tr(c,'schedule'))}</pre>`:''}
 <h4 style="margin:12px 0 2px">${t('address')}</h4><div>${esc([tr(c,'district'),tr(c,'address')].filter(Boolean).join(', '))||'—'}</div>
 <div class="a">${ph?`<a class="pr" href="tel:${esc(ph)}">${t('call')}</a><a href="https://wa.me/${esc(ph.replace('+',''))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${ig?`<a href="${esc(ig)}" target="_blank" rel="noopener">Instagram</a>`:''}${c.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Yerevan '+(c.address||'')+' '+c.name)}" target="_blank" rel="noopener">${t('map')}</a>`:''}</div>
