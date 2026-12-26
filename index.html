@@ -151,7 +151,7 @@ return l==='ru'?x.replace(/(^|, )([А-ЯЁ][А-Яа-яЁё\- ]*?) (ул\.|пр\.
 const tr=(c,f)=>{const v=c[f]||'';if(L==='hy'||!v)return v;if(c[f+'_'+L])return c[f+'_'+L];
 return f==='sport'||f==='district'||f==='address'?auto(v,L):v};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ages=c=>c.ageFrom||c.ageTo?`${c.ageFrom||0}–${c.ageTo||'+'} ${t('years')}`:t('all');
+const ages=c=>c.ageFrom||c.ageTo?`${c.ageTo?`${c.ageFrom||0}–${c.ageTo}`:`${c.ageFrom}+`} ${t('years')}`:t('all');
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 function fill(id,field,all){const s=$(id),v=s.value,m=new Map(clubs.filter(c=>c[field]).map(c=>[c[field],tr(c,field)]));s.innerHTML=`<option value="">${esc(all)}</option>`+[...m].sort((x,y)=>x[1].localeCompare(y[1],L)).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');s.value=v}
 const fills=()=>{fill('fs','sport',t('allS'));fill('fd','district',t('allD'))};
