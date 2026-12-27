@@ -19,9 +19,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div id="login"><h2>Մուտք admin</h2><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Գաղտնաբառ" autocomplete="current-password"><button class="pr" id="li" style="width:100%">Մուտք</button><p class="m" id="le"></p></div>
 <div id="app" style="display:none"><div class="top"><h1>Սպորտային խմբեր</h1><button id="lo">Ելք</button></div>
 <div class="w"><div class="tabs"><button id="t1" class="on">Ակումբներ</button><button id="t2">Հաղորդումներ սխալների մասին <span id="rc"></span></button></div>
-<div id="v1"><div class="r" style="margin-bottom:10px"><input id="sq" placeholder="Որոնել ակումբ…" style="flex:1;min-width:180px"><button class="pr" id="nw">+ Նոր ակումբ</button></div><div id="cl"></div></div>
+<div id="v1"><div class="r" style="margin-bottom:10px"><input id="sq" placeholder="Որոնել ակումբ…" style="flex:1;min-width:180px"><button class="pr" id="nw">+ Նոր ակումբ</button><button class="pr" id="na">+ Նոր ակադեմիա</button></div><div id="cl"></div></div>
 <div id="v2" style="display:none"></div>
 <div id="fm" style="display:none" class="card"><h3 id="ft" style="margin-top:0"></h3><div class="g">
+<div class="fw"><label>Տեսակ</label><select id="type" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff"><option value="club">Ակումբ</option><option value="academy">Ակադեմիա</option></select></div>
 <div class="fw"><label>Անվանում *</label><input id="name"></div>
 <div><label>Սպորտ *</label><input id="sport" list="sl" placeholder="Մի քանիսը՝ ստորակետով"></div><div><label>Թաղամաս</label><input id="district" list="dl"></div>
 <div class="fw"><label>Տարիքային սահմանափակում</label><div style="display:flex;gap:16px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="am" id="am1" style="width:auto" checked> Սկսած – մինչև</label><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px"><input type="radio" name="am" id="am2" style="width:auto"> Միայն նվազագույն տարիք</label></div></div>
@@ -41,7 +42,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <script>
 firebase.initializeApp({apiKey:"AIzaSyCNiCUsb0Akh8g7XC681nctVO-On8F_FV8",authDomain:"sport-61884.firebaseapp.com",projectId:"sport-61884",storageBucket:"sport-61884.firebasestorage.app",messagingSenderId:"783595440749",appId:"1:783595440749:web:5b78acd003ec4328aa0d64"});
 const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);let clubs=[],editId=null,photo='',unsub=[];
-const F=['name','sport','district','ageFrom','ageTo','phone','address','instagram','schedule','description'],NUM=['ageFrom','ageTo'];
+const F=['type','name','sport','district','ageFrom','ageTo','phone','address','instagram','schedule','description'],NUM=['ageFrom','ageTo'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=t=>{const m=$('msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',2500)};
 $('li').onclick=()=>auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(()=>$('le').textContent='Սխալ email կամ գաղտնաբառ');
@@ -49,13 +50,13 @@ $('pw').onkeydown=e=>{if(e.key==='Enter')$('li').click()};$('lo').onclick=()=>au
 auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];$('login').style.display=u?'none':'block';$('app').style.display=u?'block':'none';if(!u)return;
 unsub.push(db.collection('clubs').onSnapshot(sn=>{clubs=sn.docs.map(d=>({id:d.id,...d.data()}));list();$('sl').innerHTML=[...new Set(clubs.flatMap(c=>String(c.sport||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean)))].map(s=>`<option value="${esc(s)}">`).join('')},e=>msg('Տվյալները չբեռնվեցին')));
 unsub.push(db.collection('reports').orderBy('at','desc').onSnapshot(sn=>{$('rc').textContent=sn.size?`(${sn.size})`:'';$('v2').innerHTML=sn.size?sn.docs.map(d=>{const r=d.data();return`<div class="card"><b>${esc(r.clubName)}</b><p>${esc(r.text)}</p><div class="r"><span class="m">${r.at?r.at.toDate().toLocaleString('hy-AM'):''}</span><span><button data-ed="${esc(r.clubId)}">Բացել ակումբը</button> <button class="dg" data-rd="${d.id}">Ջնջել</button></span></div></div>`}).join(''):'<p class="m">Հաղորդումներ չկան։</p>'}))});
-function list(){const q=$('sq').value.toLowerCase();$('cl').innerHTML=clubs.filter(c=>!q||[c.name,c.sport,c.district].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>`<div class="card ${c.active?'':'off'}"><div class="r"><div><b>${esc(c.name)}</b><div class="m">${esc(c.sport)} · ${esc(c.district||'')} ${c.active?'':'· թաքցված'}</div></div><span><button data-ed="${c.id}">Խմբագրել</button> <button class="dg" data-dl="${c.id}">Ջնջել</button></span></div></div>`).join('')||'<p class="m">Ակումբներ դեռ չկան։ Սեղմիր «Նոր ակումբ»։</p>'}
+function list(){const q=$('sq').value.toLowerCase();$('cl').innerHTML=clubs.filter(c=>!q||[c.name,c.sport,c.district].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c=>`<div class="card ${c.active?'':'off'}"><div class="r"><div><b>${esc(c.name)}</b><div class="m">${c.type==='academy'?'Ակադեմիա · ':''}${esc(c.sport)} · ${esc(c.district||'')} ${c.active?'':'· թաքցված'}</div></div><span><button data-ed="${c.id}">Խմբագրել</button> <button class="dg" data-dl="${c.id}">Ջնջել</button></span></div></div>`).join('')||'<p class="m">Ակումբներ դեռ չկան։ Սեղմիր «Նոր ակումբ»։</p>'}
 $('sq').oninput=list;
 function show(f){$('fm').style.display=f?'block':'none';$('v1').style.display=f?'none':'block'}
-function form(c){editId=c?c.id:null;photo=c?c.photo||'':'';$('ft').textContent=c?'Խմբագրել ակումբը':'Նոր ակումբ';F.forEach(k=>$(k).value=c&&c[k]!=null?c[k]:'');$('active').checked=c?c.active!==false:true;$('file').value='';const min=!!(c&&c.ageFrom&&!c.ageTo);$('am2').checked=min;$('am1').checked=!min;ageMode();$('pv').style.display=photo?'block':'none';$('pv').src=photo;show(true);window.scrollTo(0,0)}
+function form(c){editId=c?c.id:null;photo=c?c.photo||'':'';$('ft').textContent=c?'Խմբագրել':'Նոր գրառում';F.forEach(k=>$(k).value=c&&c[k]!=null?c[k]:'');$('type').value=(c&&c.type)||'club';$('active').checked=c?c.active!==false:true;$('file').value='';const min=!!(c&&c.ageFrom&&!c.ageTo);$('am2').checked=min;$('am1').checked=!min;ageMode();$('pv').style.display=photo?'block':'none';$('pv').src=photo;show(true);window.scrollTo(0,0)}
 function ageMode(){const min=$('am2').checked;$('bt').style.display=min?'none':'';$('bf').className=min?'fw':'';$('lf').textContent=min?'Նվազագույն տարիք':'Տարիք՝ սկսած'}
 $('am1').onchange=$('am2').onchange=ageMode;
-$('nw').onclick=()=>form(null);$('cn').onclick=()=>show(false);
+$('nw').onclick=()=>form(null);$('na').onclick=()=>{form(null);$('type').value='academy';$('ft').textContent='Նոր ակադեմիա'};$('cn').onclick=()=>show(false);
 $('file').onchange=e=>{const f=e.target.files[0];if(f){$('pv').src=URL.createObjectURL(f);$('pv').style.display='block'}};
 $('sv').onclick=async()=>{const b=$('sv');if(!$('name').value.trim()||!$('sport').value.trim())return msg('Լրացրու անվանումը և սպորտը');b.disabled=true;b.textContent='Պահպանվում է…';
 try{const d={};F.forEach(k=>{const v=$(k).value.trim();d[k]=NUM.includes(k)?(v===''?null:Number(v)):v});d.active=$('active').checked;if($('am2').checked)d.ageTo=null;
