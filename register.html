@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Աշակերտի գրանցում - sportgruops.am</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans Armenian', sans-serif; }
+    </style>
+</head>
+<body class="bg-blue-50/50 text-slate-800 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-xl border border-blue-100 p-6 sm:p-8 my-6">
+        <div class="text-center mb-6">
+            <div class="text-2xl sm:text-3xl font-extrabold text-blue-700 tracking-tight mb-2">
+                sportgruops<span class="text-orange-500">.am</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-blue-900">Երեխայի գրանցում ակումբում</h1>
+            <p class="text-slate-500 text-sm mt-1">Լրացրեք տվյալները՝ ձեր երեխային ավելացնելու համար</p>
+        </div>
+
+        <div id="noClubError" class="hidden p-4 rounded-xl bg-orange-50 text-orange-700 text-sm font-semibold border border-orange-200 text-center mb-4">
+            Սխալ հղում․ խնդրեք մարզչին ուղարկել ակումբի ճիշտ գրանցման հղումը։
+        </div>
+
+        <form id="parentRegForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-blue-900 mb-1">Երեխայի անուն *</label>
+                    <input type="text" id="childName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-blue-900 mb-1">Երեխայի ազգանուն *</label>
+                    <input type="text" id="childSurname" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-blue-900 mb-1">Ծննդյան օր</label>
+                <input type="date" id="childDob" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-blue-900 mb-1">Ծնողի անուն ազգանուն *</label>
+                <input type="text" id="parentName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-blue-900 mb-1">Հեռախոս 1 *</label>
+                    <input type="tel" id="phone" required placeholder="098 00 00 00" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-blue-900 mb-1">Հեռախոս 2</label>
+                    <input type="tel" id="phone2" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-blue-900 mb-1">Հասցե</label>
+                <input type="text" id="address" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-blue-900 mb-1">Երեխայի նկար (ոչ պարտադիր)</label>
+                <input type="file" id="photoFile" accept="image/*" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold shadow-md transition">
+                Ուղարկել հայտը
+            </button>
+        </form>
+
+        <div id="successMsg" class="hidden text-center py-6">
+            <div class="text-5xl mb-3">✅</div>
+            <h2 class="text-xl font-bold text-blue-900 mb-2">Գրանցումը հաջողությամբ կատարվեց</h2>
+            <p class="text-slate-600 text-sm">Ձեր երեխայի տվյալները փոխանցվել են ակումբի մարզչին։</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUrXAIkBjGsU1C1bZI95JtABQuMuV5hHg",
+            authDomain: "sportgruopadmin.firebaseapp.com",
+            projectId: "sportgruopadmin",
+            storageBucket: "sportgruopadmin.firebasestorage.app",
+            messagingSenderId: "719601190821",
+            appId: "1:719601190821:web:1e5db44094b71168270a4c",
+            measurementId: "G-NRX78VVYNC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        const params = new URLSearchParams(window.location.search);
+        const clubOwnerId = params.get('club');
+
+        const form = document.getElementById('parentRegForm');
+        const noClubError = document.getElementById('noClubError');
+        const successMsg = document.getElementById('successMsg');
+        const submitBtn = document.getElementById('submitBtn');
+
+        if (!clubOwnerId) {
+            noClubError.classList.remove('hidden');
+            form.classList.add('hidden');
+        }
+
+        function resizeImage(file, maxSize = 1000, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const reader = new FileReader();
+                reader.onload = (e) => { img.src = e.target.result; };
+                reader.onerror = reject;
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > height) {
+                        if (width > maxSize) {
+                            height = Math.round(height * (maxSize / width));
+                            width = maxSize;
+                        }
+                    } else {
+                        if (height > maxSize) {
+                            width = Math.round(width * (maxSize / height));
+                            height = maxSize;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob((blob) => {
+                        if (!blob) { reject(new Error("Նկարը հնարավոր չեղավ սեղմել")); return; }
+                        resolve(blob);
+                    }, 'image/jpeg', quality);
+                };
+                img.onerror = () => reject(new Error("Նկարը հնարավոր չեղավ բացել"));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Ուղարկվում է...";
+
+            const file = document.getElementById('photoFile').files[0];
+            try {
+                let photoUrl = "";
+                if (file) {
+                    const resizedBlob = await resizeImage(file, 1000, 0.8);
+                    const storageRef = ref(storage, `photos/${clubOwnerId}/${Date.now()}.jpg`);
+                    await uploadBytes(storageRef, resizedBlob, { contentType: 'image/jpeg' });
+                    photoUrl = await getDownloadURL(storageRef);
+                }
+
+                await addDoc(collection(db, "registrations"), {
+                    childName: document.getElementById('childName').value.trim(),
+                    childSurname: document.getElementById('childSurname').value.trim(),
+                    childDob: document.getElementById('childDob').value,
+                    parentName: document.getElementById('parentName').value.trim(),
+                    phone: document.getElementById('phone').value.trim(),
+                    phone2: document.getElementById('phone2').value.trim(),
+                    address: document.getElementById('address').value.trim(),
+                    groupId: null,
+                    groupLabel: '',
+                    photoUrl: photoUrl,
+                    isPaid: false,
+                    attendance: [],
+                    payments: [],
+                    ownerId: clubOwnerId,
+                    createdAt: new Date()
+                });
+
+                form.classList.add('hidden');
+                successMsg.classList.remove('hidden');
+            } catch (err) {
+                alert("Սխալ՝ " + err.message);
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Ուղարկել հայտը";
+            }
+        });
+    </script>
+</body>
+</html>
