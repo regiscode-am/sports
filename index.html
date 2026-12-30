@@ -219,4 +219,4 @@ document.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>setLang(x.dataset
 setLang(L);
 $('md').onclick=e=>{if(e.target.id==='md')close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('dm').classList.contains('on'))closeDesc();else close()}if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('c'))open(e.target.dataset.id)});
 $('list').onclick=e=>{const c=e.target.closest('.c');if(c)open(c.dataset.id)};
-</script></body></html>
+</script></body> </html>
