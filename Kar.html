@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Մատյան - sportgruops.am</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Armenian', sans-serif; }
+        body { background: #f0f5ff; color: #1e293b; min-height: 100vh; }
+
+        /* Վերին գիծ */
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #dbeafe;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.05);
+        }
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: #1d4ed8;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+        .brand span { color: #f97316; }
+        .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+        .btn {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: #1d4ed8; color: #fff; }
+        .btn-primary:hover { background: #1e40af; }
+        .btn-orange { background: #f97316; color: #fff; }
+        .btn-orange:hover { background: #ea580c; }
+        .btn-save { background: #1d4ed8; color: #fff; }
+        .btn-save:hover { background: #1e40af; }
+        .btn-info { background: #0ea5e9; color: #fff; }
+        .btn-info:hover { background: #0284c7; }
+        .btn-delete { background: #fee2e2; color: #dc2626; }
+        .btn-delete:hover { background: #dc2626; color: #fff; }
+        .btn-outline { background: #fff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .btn-outline:hover { background: #eff6ff; }
+        .btn-logout { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+        .btn-logout:hover { background: #f97316; color: #fff; }
+
+        /* Հիմնական դասավորություն */
+        .layout {
+            display: grid;
+            grid-template-columns: 270px 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 16px 40px;
+        }
+
+        /* Կողային վահանակ (Sidebar) */
+        .sidebar {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px;
+            border: 1px solid #dbeafe;
+            height: fit-content;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.04);
+        }
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 14px 0 8px;
+        }
+        .sidebar-title:first-child { margin-top: 0; }
+        .filter-btn {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .filter-btn:hover { background: #eff6ff; color: #1d4ed8; }
+        .filter-btn.active { background: #1d4ed8; color: #fff; }
+        .sidebar-divider { height: 1px; background: #e2e8f0; margin: 14px 0; }
+        .sidebar .btn { width: 100%; margin-bottom: 8px; padding: 11px; }
+
+        /* Հիմնական հատված */
+        .main-content { min-width: 0; }
+        .content-header {
+            background: #fff;
+            border-radius: 18px;
+            padding: 16px 20px;
+            border: 1px solid #dbeafe;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .content-header h1 { font-size: 20px; color: #1e3a8a; font-weight: 800; }
+        .count-badge {
+            background: #fff7ed;
+            color: #ea580c;
+            border: 1px solid #fed7aa;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Աշակերտի տող */
+        #childrenList { display: flex; flex-direction: column; gap: 12px; }
+        .child-row {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid #dbeafe;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.03);
+            transition: 0.2s;
+        }
+        .child-row:hover { border-color: #fdba74; }
+        .child-info { display: flex; align-items: center; gap: 14px; }
+        .child-img {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 2px solid #dbeafe;
+            background: #f1f5f9;
+            flex-shrink: 0;
+        }
+        .child-name { font-size: 16px; font-weight: 700; color: #1e3a8a; }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .controls select {
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            background: #fff;
+            outline: none;
+            cursor: pointer;
+        }
+        .controls select:focus { border-color: #1d4ed8; }
+        .pay-select.paid { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .pay-select.unpaid { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+
+        .history-text {
+            width: 100%;
+            font-size: 12px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            line-height: 1.6;
+        }
+
+        /* Մոդալ պատուհաններ */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+        .hidden { display: none !important; }
+        .modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid #dbeafe;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .modal-header h2 { font-size: 18px; color: #1e3a8a; font-weight: 800; }
+        .close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #475569;
+        }
+        .close-btn:hover { background: #fee2e2; color: #dc2626; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #1e3a8a; margin-bottom: 5px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #1d4ed8; box-shadow: 0 0 0 3px #dbeafe; }
+
+        .styled-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .styled-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+            gap: 8px;
+        }
+        .info-table { width: 100%; border-collapse: collapse; }
+        .info-table td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        .info-table td:first-child { font-weight: 700; color: #1e3a8a; width: 45%; }
+
+        .payments-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .payments-filters select {
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .payment-name { font-weight: 600; color: #1e293b; }
+        .payment-group { font-weight: 400; color: #64748b; font-size: 12px; }
+        .payment-date-badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .payment-date-badge.unpaid-badge { background: #fee2e2; color: #dc2626; }
+
+        @media (max-width: 900px) {
+            .layout { grid-template-columns: 1fr; margin-top: 14px; }
+            .topbar { padding: 12px 14px; }
+            .brand { font-size: 19px; }
+            .controls select, .controls .btn { flex: 1 1 auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="index.html" class="brand">sportgruops<span>.am</span></a>
+        <div class="topbar-actions">
+            <button id="logoutBtn" class="btn btn-logout">Ելք</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <button id="openAddModalBtn" class="btn btn-orange">+ Ավելացնել երեխա</button>
+            <button id="copyParentLinkBtn" class="btn btn-outline">🔗 Պատճենել ծնողների հղումը</button>
+            <button id="openGroupModalBtn" class="btn btn-primary">⚙ Կառավարել խմբերը</button>
+            <button id="openPaymentsModalBtn" class="btn btn-outline">💳 Վճարումների ցուցակ</button>
+            <button id="closeMonthBtn" class="btn btn-delete">↺ Փակել ամիսը</button>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-title">Ֆիլտրեր</div>
+            <button class="filter-btn active" data-filter="all">Բոլորը</button>
+            <button class="filter-btn" data-filter="unassigned">Չնշանակված խումբ</button>
+
+            <div class="sidebar-title">Խմբեր</div>
+            <div id="groupFilters"></div>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-header">
+                <h1>Աշակերտների Մատյան</h1>
+                <span class="count-badge">Քանակը՝ <span id="childCount">0</span></span>
+            </div>
+
+            <div id="childrenList">Բեռնվում է...</div>
+        </main>
+    </div>
+
+    <!-- Մոդալ՝ Նոր երեխայի գրանցում -->
+    <div id="addModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Նոր երեխայի գրանցում</h2>
+                <button id="closeAddModalBtn" class="close-btn">✕</button>
+            </div>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label>Երեխայի անուն *</label>
+                    <input type="text" id="childName" required>
+                </div>
+                <div class="form-group">
+                    <label>Երեխայի ազգանուն *</label>
+                    <input type="text" id="childSurname" required>
+                </div>
+                <div class="form-group">
+                    <label>Ծննդյան օր</label>
+                    <input type="date" id="childDob">
+                </div>
+                <div class="form-group">
+                    <label>Ծնողի անուն ազգանուն *</label>
+                    <input type="text" id="parentName" required>
+                </div>
+                <div class="form-group">
+                    <label>Հեռախոս 1 *</label>
+                    <input type="tel" id="phone" required placeholder="098 00 00 00">
+                </div>
+                <div class="form-group">
+                    <label>Հեռախոս 2</label>
+                    <input type="tel" id="phone2">
+                </div>
+                <div class="form-group">
+                    <label>Հասցե</label>
+                    <input type="text" id="address">
+                </div>
+                <div class="form-group">
+                    <label>Խումբ</label>
+                    <select id="addGroup">
+                        <option value="">-- Չնշանակված --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Նկար (ոչ պարտադիր)</label>
+                    <input type="file" id="photoFile" accept="image/*">
+                </div>
+                <button type="submit" id="submitBtn" class="btn btn-orange" style="width:100%; padding:12px;">
+                    Պահպանել Բազայում
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Մոդալ՝ Խմբերի կառավարում -->
+    <div id="groupModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Խմբերի կառավարում</h2>
+                <button id="closeGroupModalBtn" class="close-btn">✕</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+                <input type="text" id="newGroupLabel" placeholder="Օրինակ՝ Կրտսեր խումբ (17:00)" style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid #cbd5e1; outline:none;">
+                <button id="addGroupBtn" class="btn btn-primary">Ավելացնել</button>
+            </div>
+            <ul id="groupList" class="styled-list"></ul>
+        </div>
+    </div>
+
+    <!-- Մոդալ՝ Երեխայի տվյալներ -->
+    <div id="infoModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="infoModalTitle">Տվյալներ</h2>
+                <button id="closeInfoModalBtn" class="close-btn">✕</button>
+            </div>
+            <table id="infoModalTable" class="info-table"></table>
+        </div>
+    </div>
+
+    <!-- Մոդալ՝ Պատմություն -->
+    <div id="historyModal" class="modal hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="historyModalTitle">Պատմություն</h2>
+                <button id="closeHistoryModalBtn" class="close-btn">✕</button>
+            </div>
+            <h3 style="font-size:15px; color:#1e3a8a; margin-bottom:6px;">Հաճախումներ</h3>
+            <ul id="modalAttendanceList" class="styled-list" style="margin-bottom:18px;"></ul>
+            <h3 style="font-size:15px; color:#1e3a8a; margin-bottom:6px;">Վճարումներ</h3>
+            <ul id="modalPaymentList" class="styled-list"></ul>
+        </div>
+    </div>
+
+    <!-- Մոդալ՝ Վճարումների ցուցակ -->
+    <div id="paymentsModal" class="modal hidden">
+        <div class="modal-card" style="max-width:650px;">
+            <div class="modal-header">
+                <h2>Վճարումների ցուցակ</h2>
+                <button id="closePaymentsModalBtn" class="close-btn">✕</button>
+            </div>
+            <div class="payments-filters">
+                <select id="paymentsGroupFilter"></select>
+                <select id="paymentsMonthFilter"></select>
+                <select id="paymentsStatusFilter">
+                    <option value="all">Բոլորը</option>
+                    <option value="paid">Միայն Վճարածները</option>
+                    <option value="unpaid">Միայն Չվճարածները</option>
+                </select>
+            </div>
+            <div id="paymentsCount" style="font-size:13px; font-weight:700; color:#1e3a8a; margin-bottom:10px;"></div>
+            <ul id="paymentsList" class="styled-list"></ul>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUrXAIkBjGsU1C1bZI95JtABQuMuV5hHg",
+            authDomain: "sportgruopadmin.firebaseapp.com",
+            projectId: "sportgruopadmin",
+            storageBucket: "sportgruopadmin.firebasestorage.app",
+            messagingSenderId: "719601190821",
+            appId: "1:719601190821:web:1e5db44094b71168270a4c",
+            measurementId: "G-NRX78VVYNC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const storage = getStorage(app);
+
+        let currentUserId = null;
+        let allStudents = [];
+        let groupsCache = [];
+        let currentFilter = "all";
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = "gorc.html";
+            } else {
+                currentUserId = user.uid;
+                init();
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await signOut(auth);
+            window.location.href = "gorc.html";
+        });
+
+        // Ծնողների գրանցման հղման պատճենում
+        document.getElementById('copyParentLinkBtn').addEventListener('click', () => {
+            if (!currentUserId) return;
+            const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+            const parentLink = `${baseUrl}register.html?club=${currentUserId}`;
+            navigator.clipboard.writeText(parentLink).then(() => {
+                alert("Ծնողների հղումը պատճենվեց․\n" + parentLink);
+            }).catch(() => {
+                prompt("Պատճենեք այս հղումը՝ ծնողներին ուղարկելու համար․", parentLink);
+            });
+        });
+
+        const childrenList = document.getElementById('childrenList');
+        const childCountText = document.getElementById('childCount');
+        const addModal = document.getElementById('addModal');
+        const addGroupSelect = document.getElementById('addGroup');
+        const groupFilters = document.getElementById('groupFilters');
+        const groupModal = document.getElementById('groupModal');
+        const groupList = document.getElementById('groupList');
+        const paymentsModal = document.getElementById('paymentsModal');
+        const paymentsGroupFilter = document.getElementById('paymentsGroupFilter');
+        const paymentsMonthFilter = document.getElementById('paymentsMonthFilter');
+        const paymentsStatusFilter = document.getElementById('paymentsStatusFilter');
+        const paymentsList = document.getElementById('paymentsList');
+        const paymentsCount = document.getElementById('paymentsCount');
+
+        const MONTH_NAMES_HY = ['Հունվար','Փետրվար','Մարտ','Ապրիլ','Մայիս','Հունիս','Հուլիս','Օգոստոս','Սեպտեմբեր','Հոկտեմբեր','Նոյեմբեր','Դեկտեմբեր'];
+
+        function resizeImage(file, maxSize = 1000, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const reader = new FileReader();
+                reader.onload = (e) => { img.src = e.target.result; };
+                reader.onerror = reject;
+                img.onload = () => {
+                    let { width, height } = img;
+                    if (width > height) {
+                        if (width > maxSize) {
+                            height = Math.round(height * (maxSize / width));
+                            width = maxSize;
+                        }
+                    } else {
+                        if (height > maxSize) {
+                            width = Math.round(width * (maxSize / height));
+                            height = maxSize;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob((blob) => {
+                        if (!blob) { reject(new Error("Նկարը հնարավոր չեղավ սեղմել")); return; }
+                        resolve(blob);
+                    }, 'image/jpeg', quality);
+                };
+                img.onerror = () => reject(new Error("Նկարը հնարավոր չեղավ բացել"));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function loadGroups() {
+            const q = query(collection(db, "groups"), where("ownerId", "==", currentUserId));
+            const querySnapshot = await getDocs(q);
+            groupsCache = [];
+            querySnapshot.forEach((d) => { groupsCache.push({ id: d.id, ...d.data() }); });
+            groupsCache.sort((a, b) => (a.label || '').localeCompare(b.label || '', 'hy'));
+            renderSidebarFilters();
+            populateAddGroupSelect();
+        }
+
+        function renderSidebarFilters() {
+            groupFilters.innerHTML = '';
+            groupsCache.forEach(g => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn' + (currentFilter === g.id ? ' active' : '');
+                btn.setAttribute('data-filter', g.id);
+                btn.textContent = g.label;
+                groupFilters.appendChild(btn);
+            });
+        }
+
+        function populateAddGroupSelect() {
+            addGroupSelect.innerHTML = '<option value="">-- Չնշանակված --</option>';
+            groupsCache.forEach(g => {
+                const o = document.createElement('option');
+                o.value = g.id;
+                o.textContent = g.label;
+                addGroupSelect.appendChild(o);
+            });
+        }
+
+        function renderGroupList() {
+            groupList.innerHTML = '';
+            if (groupsCache.length === 0) {
+                groupList.innerHTML = "<li style='color:#777; border:none;'>Խմբեր դեռ չկան</li>";
+                return;
+            }
+            groupsCache.forEach(g => {
+                const li = document.createElement('li');
+                const span = document.createElement('span');
+                span.textContent = g.label;
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn btn-delete';
+                delBtn.textContent = 'X';
+                delBtn.addEventListener('click', async () => {
+                    if (confirm(`Ջնջե՞լ "${g.label}" խումբը:`)) {
+                        await deleteDoc(doc(db, "groups", g.id));
+                        await loadGroups();
+                        renderGroupList();
+                        renderList();
+                    }
+                });
+                li.appendChild(span);
+                li.appendChild(delBtn);
+                groupList.appendChild(li);
+            });
+        }
+
+        document.getElementById('openGroupModalBtn').addEventListener('click', () => {
+            renderGroupList();
+            groupModal.classList.remove('hidden');
+        });
+        document.getElementById('closeGroupModalBtn').addEventListener('click', () => groupModal.classList.add('hidden'));
+
+        document.getElementById('addGroupBtn').addEventListener('click', async () => {
+            const input = document.getElementById('newGroupLabel');
+            const label = input.value.trim();
+            if (!label) { alert('Գրեք խմբի անվանումը'); return; }
+            await addDoc(collection(db, "groups"), { label, ownerId: currentUserId, createdAt: new Date() });
+            input.value = '';
+            await loadGroups();
+            renderGroupList();
+        });
+
+        async function loadData() {
+            childrenList.innerHTML = "Բեռնվում է...";
+            allStudents = [];
+            const q = query(collection(db, "registrations"), where("ownerId", "==", currentUserId));
+            const querySnapshot = await getDocs(q);
+            querySnapshot.forEach((d) => { allStudents.push({ id: d.id, ...d.data() }); });
+            renderList();
+        }
+
+        function renderList() {
+            childrenList.innerHTML = "";
+            let filtered = allStudents.filter(student => {
+                if (currentFilter === "all") return true;
+                if (currentFilter === "unassigned") return !student.groupId;
+                return student.groupId === currentFilter;
+            });
+
+            childCountText.textContent = filtered.length;
+
+            filtered.forEach(student => {
+                const isPaid = student.isPaid || false;
+                const attendanceHistory = student.attendance || [];
+                const paymentHistory = student.payments || [];
+                const groupLabel = student.groupLabel || '';
+
+                const row = document.createElement('div');
+                row.className = 'child-row';
+                row.innerHTML = `
+                    <div class="child-info">
+                        <img src="${student.photoUrl || 'https://via.placeholder.com/56'}" class="child-img" loading="lazy">
+                        <div>
+                            <div class="child-name">${student.childName} ${student.childSurname}</div>
+                            <div id="meta-${student.id}" style="font-size:12px; color:#64748b;">
+                                ${groupLabel || 'Խումբը դեռ նշանակված չէ'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="controls">
+                        <div class="assign-group">
+                            <select id="assign-${student.id}">
+                                <option value="">-- Խումբ --</option>
+                                ${groupsCache.map(g => `<option value="${g.id}" ${student.groupId === g.id ? 'selected' : ''}>${g.label}</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <select id="pay-${student.id}" class="pay-select ${isPaid ? 'paid' : 'unpaid'}">
+                            <option value="false" ${!isPaid ? 'selected' : ''}>Չվճարված</option>
+                            <option value="true" ${isPaid ? 'selected' : ''}>Վճարված</option>
+                        </select>
+
+                        <select id="att-${student.id}">
+                            <option value="">-- Հաճախում --</option>
+                            <option value="ներկա">Ներկա</option>
+                            <option value="բացակա">Բացակա</option>
+                        </select>
+
+                        <button class="btn btn-info" id="info-${student.id}">Տվյալներ</button>
+                        <button class="btn btn-outline" id="hist-${student.id}">Պատմություն</button>
+                        <button class="btn btn-save" id="save-${student.id}">Պահպանել</button>
+                        <button class="btn btn-delete" id="del-${student.id}">X</button>
+
+                        <div class="history-text">
+                            <strong>Վճարներ՝</strong> ${paymentHistory.join(', ') || 'Չկա'}<br>
+                            <strong>Օրեր՝</strong> ${attendanceHistory.join(', ') || 'Չկա'}
+                        </div>
+                    </div>
+                `;
+                childrenList.appendChild(row);
+
+                const paySelectEl = document.getElementById(`pay-${student.id}`);
+                paySelectEl.addEventListener('change', () => {
+                    const nowPaid = paySelectEl.value === "true";
+                    paySelectEl.classList.toggle('paid', nowPaid);
+                    paySelectEl.classList.toggle('unpaid', !nowPaid);
+                });
+
+                document.getElementById(`info-${student.id}`).addEventListener('click', () => {
+                    const infoModal = document.getElementById('infoModal');
+                    document.getElementById('infoModalTitle').textContent = `${student.childName} ${student.childSurname} - Տվյալներ`;
+                    const table = document.getElementById('infoModalTable');
+                    const createdAtText = student.createdAt ? new Date(student.createdAt.seconds * 1000).toLocaleDateString() : '—';
+                    const rows = [
+                        ['Երեխայի անուն', student.childName || '—'],
+                        ['Երեխայի ազգանուն', student.childSurname || '—'],
+                        ['Ծննդյան օր', student.childDob || '—'],
+                        ['Ծնողի անուն ազգանուն', student.parentName || '—'],
+                        ['Հեռախոս 1', student.phone || '—'],
+                        ['Հեռախոս 2', student.phone2 || '—'],
+                        ['Հասցե', student.address || '—'],
+                        ['Խումբ', student.groupLabel || 'Դեռ նշանակված չէ'],
+                        ['Գրանցվել է', createdAtText]
+                    ];
+                    table.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+                    infoModal.classList.remove('hidden');
+                });
+
+                document.getElementById(`hist-${student.id}`).addEventListener('click', () => {
+                    const hModal = document.getElementById('historyModal');
+                    document.getElementById('historyModalTitle').textContent = `${student.childName} ${student.childSurname} - Պատմություն`;
+                    const attUl = document.getElementById('modalAttendanceList');
+                    const payUl = document.getElementById('modalPaymentList');
+                    attUl.innerHTML = "";
+                    payUl.innerHTML = "";
+
+                    if (attendanceHistory.length === 0) {
+                        attUl.innerHTML = "<li style='color:#777;'>Չկա</li>";
+                    } else {
+                        attendanceHistory.forEach(day => {
+                            let li = document.createElement('li');
+                            li.textContent = day;
+                            li.style.color = day.includes("ներկա") ? "#1d4ed8" : "#ea580c";
+                            li.style.fontWeight = "bold";
+                            attUl.appendChild(li);
+                        });
+                    }
+
+                    if (paymentHistory.length === 0) {
+                        payUl.innerHTML = "<li style='color:#777;'>Չկա</li>";
+                    } else {
+                        paymentHistory.forEach(pay => {
+                            let li = document.createElement('li');
+                            li.textContent = `✅ ${pay}`;
+                            li.style.color = "#16a34a";
+                            li.style.fontWeight = "bold";
+                            payUl.appendChild(li);
+                        });
+                    }
+                    hModal.classList.remove('hidden');
+                });
+
+                document.getElementById(`save-${student.id}`).addEventListener('click', async (e) => {
+                    const btnSave = e.target;
+                    btnSave.disabled = true;
+                    const oldText = btnSave.textContent;
+                    btnSave.textContent = "...";
+
+                    const payStatus = document.getElementById(`pay-${student.id}`).value === "true";
+                    const attStatus = document.getElementById(`att-${student.id}`).value;
+                    const today = new Date().toLocaleDateString('hy-AM');
+
+                    const assignSelect = document.getElementById(`assign-${student.id}`);
+                    const newGroupId = assignSelect.value || null;
+                    const newGroupObj = groupsCache.find(g => g.id === newGroupId);
+                    const newGroupLabel = newGroupObj ? newGroupObj.label : '';
+
+                    let updatedAttendance = [...attendanceHistory];
+                    let updatedPayments = [...paymentHistory];
+
+                    if (attStatus) updatedAttendance.push(`${today} (${attStatus})`);
+                    if (payStatus && !isPaid) updatedPayments.push(today);
+
+                    try {
+                        const docRef = doc(db, "registrations", student.id);
+                        await updateDoc(docRef, {
+                            isPaid: payStatus,
+                            attendance: updatedAttendance,
+                            payments: updatedPayments,
+                            groupId: newGroupId,
+                            groupLabel: newGroupLabel
+                        });
+
+                        student.isPaid = payStatus;
+                        student.attendance = updatedAttendance;
+                        student.payments = updatedPayments;
+                        student.groupId = newGroupId;
+                        student.groupLabel = newGroupLabel;
+
+                        const rowEl = btnSave.closest('.child-row');
+                        if (rowEl) {
+                            const historyDiv = rowEl.querySelector('.history-text');
+                            if (historyDiv) {
+                                historyDiv.innerHTML = `<strong>Վճարներ՝</strong> ${updatedPayments.join(', ') || 'Չկա'}<br><strong>Օրեր՝</strong> ${updatedAttendance.join(', ') || 'Չկա'}`;
+                            }
+                            const metaDiv = document.getElementById(`meta-${student.id}`);
+                            if (metaDiv) metaDiv.textContent = newGroupLabel || 'Խումբը դեռ նշանակված չէ';
+                        }
+
+                        paySelectEl.classList.toggle('paid', payStatus);
+                        paySelectEl.classList.toggle('unpaid', !payStatus);
+                        document.getElementById(`att-${student.id}`).value = "";
+                        alert("Պահպանվեց:");
+                    } catch (err) {
+                        alert("Սխալ պահպանելիս: " + err.message);
+                    } finally {
+                        btnSave.disabled = false;
+                        btnSave.textContent = oldText;
+                    }
+                });
+
+                document.getElementById(`del-${student.id}`).addEventListener('click', async () => {
+                    if (confirm(`Վստա՞հ եք, որ ուզում եք ջնջել ${student.childName}-ին բազայից:`)) {
+                        await deleteDoc(doc(db, "registrations", student.id));
+                        loadData();
+                    }
+                });
+            });
+        }
+
+        document.querySelector('.sidebar').addEventListener('click', (e) => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn || btn.id === 'openPaymentsModalBtn') return;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                if (b.id !== 'openPaymentsModalBtn') b.classList.remove('active');
+            });
+            btn.classList.add('active');
+            currentFilter = btn.getAttribute('data-filter');
+            renderList();
+        });
+
+        document.getElementById('closeMonthBtn').addEventListener('click', async () => {
+            if (confirm("Վստա՞հ եք, որ ուզում եք փակել ամիսը: Բոլոր հաճախորդների կարգավիճակը կդառնա ՉՎՃԱՐՎԱԾ:")) {
+                for (let student of allStudents) {
+                    if (student.isPaid) {
+                        await updateDoc(doc(db, "registrations", student.id), { isPaid: false });
+                    }
+                }
+                alert("Ամիսը փակված է:");
+                loadData();
+            }
+        });
+
+        document.getElementById('openAddModalBtn').addEventListener('click', () => {
+            populateAddGroupSelect();
+            addModal.classList.remove('hidden');
+        });
+        document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+        document.getElementById('closeHistoryModalBtn').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+        document.getElementById('closeInfoModalBtn').addEventListener('click', () => document.getElementById('infoModal').classList.add('hidden'));
+
+        function getMonthKeyFromDateStr(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.trim().split('.');
+            if (parts.length !== 3) return null;
+            const [d, m, y] = parts;
+            if (!y || !m) return null;
+            return `${y}-${m.padStart(2, '0')}`;
+        }
+
+        function monthKeyToLabel(key) {
+            const [year, month] = key.split('-');
+            const idx = parseInt(month, 10) - 1;
+            return `${MONTH_NAMES_HY[idx] || month} ${year}`;
+        }
+
+        function getPaidEntries() {
+            const entries = [];
+            allStudents.forEach(student => {
+                (student.payments || []).forEach(dateStr => {
+                    entries.push({
+                        isPaid: true,
+                        name: `${student.childName || ''} ${student.childSurname || ''}`.trim(),
+                        date: dateStr,
+                        monthKey: getMonthKeyFromDateStr(dateStr),
+                        groupId: student.groupId || '',
+                        groupLabel: student.groupLabel || 'Առանց խմբի'
+                    });
+                });
+            });
+            return entries;
+        }
+
+        function getUnpaidEntries() {
+            return allStudents.filter(s => !s.isPaid).map(s => ({
+                isPaid: false,
+                name: `${s.childName || ''} ${s.childSurname || ''}`.trim(),
+                date: null,
+                monthKey: null,
+                groupId: s.groupId || '',
+                groupLabel: s.groupLabel || 'Առանց խմբի'
+            }));
+        }
+
+        function populatePaymentsFilters() {
+            paymentsGroupFilter.innerHTML = '<option value="all">Բոլոր Խմբերը</option>';
+            groupsCache.forEach(g => {
+                const o = document.createElement('option');
+                o.value = g.id;
+                o.textContent = g.label;
+                paymentsGroupFilter.appendChild(o);
+            });
+
+            const monthKeys = [...new Set(getPaidEntries().map(e => e.monthKey).filter(Boolean))].sort().reverse();
+            paymentsMonthFilter.innerHTML = '<option value="all">Բոլոր Ամիսները</option>';
+            monthKeys.forEach(key => {
+                const o = document.createElement('option');
+                o.value = key;
+                o.textContent = monthKeyToLabel(key);
+                paymentsMonthFilter.appendChild(o);
+            });
+        }
+
+        function renderPaymentsList() {
+            const groupVal = paymentsGroupFilter.value;
+            const monthVal = paymentsMonthFilter.value;
+            const statusVal = paymentsStatusFilter.value;
+
+            let paidEntries = getPaidEntries();
+            let unpaidEntries = getUnpaidEntries();
+
+            if (groupVal !== 'all') {
+                paidEntries = paidEntries.filter(e => e.groupId === groupVal);
+                unpaidEntries = unpaidEntries.filter(e => e.groupId === groupVal);
+            }
+            if (monthVal !== 'all') {
+                paidEntries = paidEntries.filter(e => e.monthKey === monthVal);
+                unpaidEntries = [];
+            }
+            if (statusVal === 'paid') unpaidEntries = [];
+            if (statusVal === 'unpaid') paidEntries = [];
+
+            paidEntries.sort((a, b) => (b.date || '').split('.').reverse().join('-').localeCompare((a.date || '').split('.').reverse().join('-')));
+            unpaidEntries.sort((a, b) => a.name.localeCompare(b.name, 'hy'));
+
+            const entries = [...unpaidEntries, ...paidEntries];
+            paymentsCount.textContent = `Ընդամենը՝ ${entries.length} (✅ Վճարած՝ ${paidEntries.length}, ❌ Չվճարած՝ ${unpaidEntries.length})`;
+            paymentsList.innerHTML = '';
+
+            if (entries.length === 0) {
+                paymentsList.innerHTML = "<li style='color:#777; justify-content:center;'>Տվյալներ չեն գտնվել</li>";
+                return;
+            }
+
+            entries.forEach(e => {
+                const li = document.createElement('li');
+                const badge = e.isPaid
+                    ? `<span class="payment-date-badge">✅ ${e.date}</span>`
+                    : `<span class="payment-date-badge unpaid-badge">❌ Չվճարված</span>`;
+                li.innerHTML = `<span class="payment-name">${e.name} <span class="payment-group">(${e.groupLabel})</span></span>${badge}`;
+                paymentsList.appendChild(li);
+            });
+        }
+
+        document.getElementById('openPaymentsModalBtn').addEventListener('click', () => {
+            populatePaymentsFilters();
+            renderPaymentsList();
+            paymentsModal.classList.remove('hidden');
+        });
+        document.getElementById('closePaymentsModalBtn').addEventListener('click', () => paymentsModal.classList.add('hidden'));
+        paymentsGroupFilter.addEventListener('change', renderPaymentsList);
+        paymentsMonthFilter.addEventListener('change', renderPaymentsList);
+        paymentsStatusFilter.addEventListener('change', renderPaymentsList);
+
+        // Նոր երեխայի գրանցում (Firebase Storage + Firestore)
+        document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Բեռնվում է...";
+
+            const file = document.getElementById('photoFile').files[0];
+            try {
+                let photoUrl = "";
+                if (file) {
+                    submitBtn.textContent = "Նկարը մշակվում է...";
+                    const resizedBlob = await resizeImage(file, 1000, 0.8);
+                    submitBtn.textContent = "Վերբեռնվում է...";
+                    const storageRef = ref(storage, `photos/${currentUserId}/${Date.now()}.jpg`);
+                    await uploadBytes(storageRef, resizedBlob, { contentType: 'image/jpeg' });
+                    photoUrl = await getDownloadURL(storageRef);
+                }
+
+                const selectedGroupId = addGroupSelect.value || null;
+                const selectedGroupObj = groupsCache.find(g => g.id === selectedGroupId);
+                const selectedGroupLabel = selectedGroupObj ? selectedGroupObj.label : '';
+
+                const formData = {
+                    childName: document.getElementById('childName').value,
+                    childSurname: document.getElementById('childSurname').value,
+                    childDob: document.getElementById('childDob').value,
+                    parentName: document.getElementById('parentName').value,
+                    phone: document.getElementById('phone').value,
+                    phone2: document.getElementById('phone2').value,
+                    address: document.getElementById('address').value,
+                    groupId: selectedGroupId,
+                    groupLabel: selectedGroupLabel,
+                    photoUrl: photoUrl,
+                    isPaid: false,
+                    attendance: [],
+                    payments: [],
+                    ownerId: currentUserId,
+                    createdAt: new Date()
+                };
+
+                await addDoc(collection(db, "registrations"), formData);
+                alert("Երեխան հաջողությամբ ավելացվեց բազա:");
+                addModal.classList.add('hidden');
+                document.getElementById('registrationForm').reset();
+                loadData();
+            } catch (err) {
+                alert("Սխալ: " + err.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Պահպանել Բազայում";
+            }
+        });
+
+        async function init() {
+            await loadGroups();
+            await loadData();
+        }
+    </script>
+</body>
+</html>
